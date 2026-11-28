@@ -121,7 +121,7 @@ export async function register(req: AuthRequest, res: Response): Promise<void> {
     });
   } catch (error) {
     if (error instanceof ZodError) {
-      res.status(400).json({ error: error.issues });
+      res.status(400).json({ error: error.issues[0].message });
       return;
     }
     res.status(500).json({ error: "Error del servidor" });
@@ -164,9 +164,9 @@ export async function login(req: AuthRequest, res: Response): Promise<void> {
     });
   } catch (error) {
     if (error instanceof ZodError) {
-      res.status(400).json({ error: error.issues });
-      return;
-    }
+  res.status(400).json({ error: error.issues[0].message });
+  return;
+}
     res.status(500).json({ error: "Error del servidor" });
   }
 }

@@ -37,6 +37,26 @@ export function TeamPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const inviteLink = `https://precify.marcusveliz.dev/join?code=${inviteCode}`;
+
+  const handleShare = async () => {
+    const message = `Te invito a unirte a nuestro negocio en Precify: ${inviteLink}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Invitación a Precify", text: message });
+      } catch {
+        // el usuario canceló el menú de compartir, no hacemos nada
+      }
+      return;
+    }
+
+    // Fallback para compu: copiamos el link completo
+    await navigator.clipboard.writeText(inviteLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const handleRoleChange = async (id: string, role: "EDITOR" | "VIEWER") => {
     const updated = await updateRole(id, role);
     setTeam((prev) =>
@@ -69,15 +89,17 @@ export function TeamPage() {
       <div className="team-invite">
         <p className="team-invite-label">Código de invitación</p>
         <p className="team-invite-hint">
-          Compartí este código y el link{" "}
-          <strong>precify.marcusveliz.dev/join</strong> con tu equipo
+          Compartí el link y tu equipo entra directo, sin escribir el código
         </p>
         <div className="team-invite-row">
           <span className="team-invite-code">{inviteCode}</span>
           <button className="team-invite-copy" onClick={handleCopy}>
-            {copied ? "¡Copiado!" : "Copiar"}
+            {copied ? "¡Copiado!" : "Copiar código"}
           </button>
         </div>
+        <button className="team-invite-copy" onClick={handleShare}>
+          Compartir invitación
+        </button>
       </div>
 
       <div className="team-list">
