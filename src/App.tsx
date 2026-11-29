@@ -1,5 +1,5 @@
 import "./styles/App.css";
-import { AnimatePresence, motion } from "framer-motion";
+import { Modal } from "./components/Modal";
 import { useState, useEffect } from "react";
 import { AddProductModal } from "./components/AddProductModal";
 import { ProductDetailModal } from "./components/ProductDetailModal";
@@ -158,60 +158,30 @@ function App() {
 
       <BottomBar onAdd={handleAdd} />
 
-      <AnimatePresence>
-        {isAddOpen && (
-          <motion.div
-            className="modal-overlay"
-            onClick={closeModal}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              className="modal-container"
-              onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 50 }}
-            >
-              <AddProductModal
-                onClose={closeModal}
-                onAdd={handleAddProduct}
-                duplicateError={duplicateError}
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isAddOpen && (
+        <Modal onClose={closeModal}>
+          {(requestClose) => (
+            <AddProductModal
+              onClose={requestClose}
+              onAdd={handleAddProduct}
+              duplicateError={duplicateError}
+            />
+          )}
+        </Modal>
+      )}
 
-      <AnimatePresence>
-        {selectedProduct && (
-          <motion.div
-            className="modal-overlay"
-            onClick={closeDetailModal}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <motion.div
-              className="modal-container"
-              onClick={(e) => e.stopPropagation()}
-              initial={{ y: 50 }}
-              animate={{ y: 0 }}
-              exit={{ y: 50 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-            >
-              <ProductDetailModal
-                onClose={closeDetailModal}
-                onEdit={handleEditProduct}
-                product={selectedProduct}
-                onDelete={handleDeleteProduct}
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selectedProduct && (
+        <Modal onClose={closeDetailModal}>
+          {(requestClose) => (
+            <ProductDetailModal
+              onClose={requestClose}
+              onEdit={handleEditProduct}
+              product={selectedProduct}
+              onDelete={handleDeleteProduct}
+            />
+          )}
+        </Modal>
+      )}
       <Toast message={toast} />
     </div>
   );

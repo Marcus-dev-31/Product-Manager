@@ -429,6 +429,7 @@ body {
   align-items: flex-end;
   justify-content: center;
   z-index: 200;
+  animation: fadeIn 0.25s var(--ease-out);
 }
 .modal-container {
   background: var(--color-surface);
@@ -439,6 +440,15 @@ body {
   display: flex;
   flex-direction: column;
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.18);
+  animation: modalSlideIn 0.25s var(--ease-out);
+}
+
+.modal-overlay--closing {
+  animation: fadeOut 0.25s var(--ease-out) forwards;
+}
+
+.modal-container--closing {
+  animation: modalSlideOut 0.25s var(--ease-out) forwards;
 }
 .modal-handle {
   display: flex;
@@ -941,6 +951,24 @@ body {
   }
   to {
     opacity: 0;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(50px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(50px);
   }
 }
 
