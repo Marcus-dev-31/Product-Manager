@@ -28,8 +28,11 @@ function App() {
 
   const [query, setQuery] = useState<string>("");
   const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string>("");
+
+  const selectedProduct = products.find((p) => p.id === selectedId) ?? null;
+  const handleSelect = (product: Product) => setSelectedId(product.id);
 
   const lastEdit =
     products.length > 0
@@ -56,14 +59,6 @@ function App() {
   const handleEditProduct = async (newPrice: string, newUnitPrice: string) => {
     if (!selectedProduct) return;
     await handleEdit(selectedProduct.id, newPrice, newUnitPrice);
-    setSelectedProduct((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        price: Number(newPrice),
-        unitPrice: newUnitPrice ? Number(newUnitPrice) : prev.unitPrice,
-      };
-    });
     showToast("Precio actualizado");
   };
 
@@ -78,7 +73,7 @@ function App() {
     clearError();
   };
 
-  const closeDetailModal = () => setSelectedProduct(null);
+  const closeDetailModal = () => setSelectedId(null);
   const showToast = (message: string) => setToast(message);
 
   useEffect(() => {
@@ -100,22 +95,22 @@ function App() {
       <header className="hero-card">
         <div className="hero-blob" aria-hidden />
         <div className="hero-row">
-  <div>
-    <div className="hero-eyebrow-row">
-      <span className="hero-eyebrow">
-        {localStorage.getItem("businessName") ?? "Mi Negocio"}
-      </span>
-    </div>
-    <h1>Precify</h1>
-  </div>
-  <div className="hero-actions">
-    <div className="hero-counter">
-      <span className="hero-counter-num">{products.length}</span>
-      <span className="hero-counter-label">Items</span>
-    </div>
-    <HamburgerMenu />
-  </div>
-</div>
+          <div>
+            <div className="hero-eyebrow-row">
+              <span className="hero-eyebrow">
+                {localStorage.getItem("businessName") ?? "Mi Negocio"}
+              </span>
+            </div>
+            <h1>Precify</h1>
+          </div>
+          <div className="hero-actions">
+            <div className="hero-counter">
+              <span className="hero-counter-num">{products.length}</span>
+              <span className="hero-counter-label">Items</span>
+            </div>
+            <HamburgerMenu />
+          </div>
+        </div>
         {lastEdit && (
           <div className="hero-trend">
             <TrendingUp size={13} />
@@ -145,18 +140,15 @@ function App() {
         )}
 
         {!query && products.length >= 5 && (
-          <RecentProducts products={products} onSelect={setSelectedProduct} />
+          <RecentProducts products={products} onSelect={handleSelect} />
         )}
 
         {!query && products.length > 0 && (
-          <ProductList products={products} onSelect={setSelectedProduct} />
+          <ProductList products={products} onSelect={handleSelect} />
         )}
 
         {query && filteredProducts.length > 0 && (
-          <ProductList
-            products={filteredProducts}
-            onSelect={setSelectedProduct}
-          />
+          <ProductList products={filteredProducts} onSelect={handleSelect} />
         )}
 
         {query && filteredProducts.length === 0 && (
@@ -200,13 +192,15 @@ function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
           >
             <motion.div
               className="modal-container"
               onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 50 }}
+              initial={{ y: 50 }}
+              animate={{ y: 0 }}
+              exit={{ y: 50 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
             >
               <ProductDetailModal
                 onClose={closeDetailModal}
@@ -218,7 +212,6 @@ function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
       <Toast message={toast} />
     </div>
   );
