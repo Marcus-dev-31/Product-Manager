@@ -424,8 +424,7 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(28, 25, 23, 0.5);
-  backdrop-filter: blur(8px);
+  background: rgba(28, 25, 23, 0.6);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -515,7 +514,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
 }
 .detail-body {
   padding: 20px;
@@ -534,15 +532,13 @@ body {
   text-transform: uppercase;
 }
 .detail-price-value {
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  background: var(--color-accent-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
+  /* comentá estas tres líneas: */
+  /* background: var(--color-accent-grad); */
+  /* -webkit-background-clip: text; */
+  /* background-clip: text; */
+  /* -webkit-text-fill-color: transparent; */
+  color: var(--color-accent);
+  /* el resto igual */
 }
 .detail-unit-row {
   display: flex;
