@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import { API_URL } from "../config.js";
 import {
   Settings,
@@ -57,46 +56,39 @@ export function HamburgerMenu() {
         <Menu size={20} />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="hamburger-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-          >
-            <button className="hamburger-close" onClick={() => setOpen(false)}>
-              <X size={24} />
-            </button>
+      {open && (
+  <div className="hamburger-overlay">
+    <button className="hamburger-close" onClick={() => setOpen(false)}>
+      <X size={24} />
+    </button>
 
-            <nav className="hamburger-nav">
-              <button className="hamburger-item" onClick={handleTeam}>
-                <Users size={20} />
-                <span>Equipo</span>
-              </button>
-              <button className="hamburger-item" onClick={handleSettings}>
-                <Settings size={20} />
-                <span>Configuración</span>
-              </button>
-              <button
-                className="hamburger-item hamburger-item--danger"
-                onClick={handleLogout}
-              >
-                <LogOut size={20} />
-                <span>Cerrar sesión</span>
-              </button>
-              <button className="hamburger-item" onClick={handleImportExport}>
-                <ArrowLeftRight size={20} />
-                <span>Importar / Exportar</span>
-              </button>
-              <button className="hamburger-item" onClick={handleContact}>
-                <MessageSquare size={20} />
-                <span>Contacto</span>
-              </button>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <nav className="hamburger-nav">
+      <button className="hamburger-item" onClick={handleTeam}>
+        <Users size={20} />
+        <span>Equipo</span>
+      </button>
+      <button className="hamburger-item" onClick={handleSettings}>
+        <Settings size={20} />
+        <span>Configuración</span>
+      </button>
+      <button
+        className="hamburger-item hamburger-item--danger"
+        onClick={handleLogout}
+      >
+        <LogOut size={20} />
+        <span>Cerrar sesión</span>
+      </button>
+      <button className="hamburger-item" onClick={handleImportExport}>
+        <ArrowLeftRight size={20} />
+        <span>Importar / Exportar</span>
+      </button>
+      <button className="hamburger-item" onClick={handleContact}>
+        <MessageSquare size={20} />
+        <span>Contacto</span>
+      </button>
+    </nav>
+  </div>
+)}
     </>
   );
 }
