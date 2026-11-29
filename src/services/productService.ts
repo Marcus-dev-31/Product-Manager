@@ -17,6 +17,7 @@ export interface Product {
   businessId: string;
   createdAt: string;
   updatedAt: string;
+  historyCount: number;
 }
 
 export interface CreateProductData {
@@ -66,7 +67,8 @@ export const createProduct = async (
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Error al crear producto");
-  return res.json();
+  const created = await res.json();
+  return { ...created, historyCount: 0 };
 };
 
 export const updateProduct = async (
@@ -81,6 +83,10 @@ export const updateProduct = async (
       ...existing,
       ...data,
       updatedAt: new Date().toISOString(),
+      historyCount:
+        data.price !== existing.price
+          ? (existing.historyCount ?? 0) + 1
+          : (existing.historyCount ?? 0),
     };
     await updateCachedProduct(updated);
     await enqueueOperation("update", { id, ...data });

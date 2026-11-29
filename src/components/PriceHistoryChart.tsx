@@ -19,32 +19,69 @@ interface Props {
   productId: string;
   currentPrice: number;
   currentDate: string;
+  historyCount: number;
 }
+
+const EmptyHistory = () => (
+  <div className="price-history-empty">
+    <p>Todavía no hay historial de precios.</p>
+    <p>Aparecerá acá cuando edites el precio por primera vez.</p>
+  </div>
+);
 
 export function PriceHistoryChart({
   productId,
   currentPrice,
   currentDate,
+  historyCount,
 }: Props) {
   const [history, setHistory] = useState<PriceHistoryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(historyCount > 0);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (historyCount === 0) {
+      setHistory([]);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
+
     const load = async () => {
       try {
         const data = await getProductHistory(productId);
-        setHistory(data);
+        if (!cancelled) setHistory(data);
+      } catch {
+        if (!cancelled) setFailed(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     load();
-  }, [productId]);
 
-  if (loading)
-    return <div className="price-history-loading">Cargando historial...</div>;
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, historyCount]);
 
-  // Combinamos historial + precio actual
+  // Sin historial: no hay nada que pedir ni que esperar
+  if (historyCount === 0) return <EmptyHistory />;
+
+  // Cargando o error: misma estructura que el gráfico, así ocupa el mismo alto
+  if (loading || failed) {
+    return (
+      <div className="price-history-chart">
+        <p className="price-history-title">Historial de precios</p>
+        <div className="price-history-skeleton">
+          {failed ? "El historial se ve solo con internet" : "Cargando..."}
+        </div>
+      </div>
+    );
+  }
+
   const chartData = [
     ...history.map((h) => ({
       price: h.price,
@@ -56,14 +93,7 @@ export function PriceHistoryChart({
     },
   ];
 
-  if (chartData.length < 2) {
-    return (
-      <div className="price-history-empty">
-        <p>Todavía no hay historial de precios.</p>
-        <p>Aparecerá acá cuando edites el precio por primera vez.</p>
-      </div>
-    );
-  }
+  if (chartData.length < 2) return <EmptyHistory />;
 
   return (
     <div className="price-history-chart">

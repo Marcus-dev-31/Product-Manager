@@ -87,6 +87,7 @@ export const ProductDetailModal = ({
               productId={product.id}
               currentPrice={product.price}
               currentDate={product.updatedAt}
+              historyCount={product.historyCount}
             />
           </>
         ) : (

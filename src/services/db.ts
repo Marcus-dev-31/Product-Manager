@@ -1,4 +1,5 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb'
+import type { Product } from './productService.js'
 
 const DB_NAME = 'precify-db'
 const DB_VERSION = 1
@@ -6,15 +7,7 @@ const DB_VERSION = 1
 interface PrecifyDB extends DBSchema {
   products: {
     key: string
-    value: {
-      id: string
-      name: string
-      price: number
-      unitPrice?: number
-      businessId: string
-      createdAt: string
-      updatedAt: string
-    }
+    value: Product
   }
   syncQueue: {
     key: number

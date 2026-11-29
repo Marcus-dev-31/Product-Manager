@@ -60,6 +60,7 @@ export const createOptimisticProduct = (
     unitPrice: data.unitPrice,
     businessId,
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
+    historyCount: 0,
   }
 }
