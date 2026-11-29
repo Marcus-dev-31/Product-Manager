@@ -1083,6 +1083,7 @@ body {
   display: flex;
   flex-direction: column;
   padding: 1.5rem 1rem;
+  animation: fadeIn var(--duration-normal) var(--ease-out);
 }
 
 .hamburger-close {
