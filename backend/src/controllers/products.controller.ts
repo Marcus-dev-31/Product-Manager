@@ -9,6 +9,13 @@ import {
 import { AuthRequest } from "../middleware/auth.middleware.js";
 import { ZodError } from "zod";
 
+const withHistoryCount = <T extends { _count: { priceHistories: number } }>(
+  product: T,
+) => {
+  const { _count, ...rest } = product;
+  return { ...rest, historyCount: _count.priceHistories };
+};
+
 export async function getProducts(
   req: AuthRequest,
   res: Response,
@@ -17,8 +24,9 @@ export async function getProducts(
     const products = await prisma.product.findMany({
       where: { businessId: req.user!.businessId },
       orderBy: { createdAt: "desc" },
+      include: { _count: { select: { priceHistories: true } } },
     });
-    res.json(products);
+    res.json(products.map(withHistoryCount));
   } catch {
     res.status(500).json({ error: "Error del servidor" });
   }
@@ -80,10 +88,11 @@ export async function updateProduct(
       return tx.product.update({
         where: { id: req.params.id as string },
         data,
+        include: { _count: { select: { priceHistories: true } } },
       });
     });
 
-    res.json(updated);
+    res.json(withHistoryCount(updated));
   } catch (error) {
     if (error instanceof ZodError) {
       res.status(400).json({ error: error.issues });
