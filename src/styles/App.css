@@ -935,6 +935,15 @@ body {
   }
 }
 
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 /* ── States ── */
 .app-loading,
 .app-error {
@@ -1084,6 +1093,10 @@ body {
   flex-direction: column;
   padding: 1.5rem 1rem;
   animation: fadeIn var(--duration-normal) var(--ease-out);
+}
+
+.hamburger-overlay--closing {
+  animation: fadeOut var(--duration-normal) var(--ease-out) forwards;
 }
 
 .hamburger-close {

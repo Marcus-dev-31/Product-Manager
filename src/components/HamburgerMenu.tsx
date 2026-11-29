@@ -13,6 +13,7 @@ import {
 
 export function HamburgerMenu() {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -50,6 +51,17 @@ export function HamburgerMenu() {
     navigate("/contact");
   };
 
+  const handleClose = () => {
+    setClosing(true);
+  };
+
+  const handleAnimationEnd = (e: React.AnimationEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (!closing) return;
+    setOpen(false);
+    setClosing(false);
+  };
+
   return (
     <>
       <button className="hamburger-btn" onClick={() => setOpen(true)}>
@@ -57,38 +69,45 @@ export function HamburgerMenu() {
       </button>
 
       {open && (
-  <div className="hamburger-overlay">
-    <button className="hamburger-close" onClick={() => setOpen(false)}>
-      <X size={24} />
-    </button>
+        <div
+          className={
+            closing
+              ? "hamburger-overlay hamburger-overlay--closing"
+              : "hamburger-overlay"
+          }
+          onAnimationEnd={handleAnimationEnd}
+        >
+          <button className="hamburger-close" onClick={handleClose}>
+            <X size={24} />
+          </button>
 
-    <nav className="hamburger-nav">
-      <button className="hamburger-item" onClick={handleTeam}>
-        <Users size={20} />
-        <span>Equipo</span>
-      </button>
-      <button className="hamburger-item" onClick={handleSettings}>
-        <Settings size={20} />
-        <span>Configuración</span>
-      </button>
-      <button
-        className="hamburger-item hamburger-item--danger"
-        onClick={handleLogout}
-      >
-        <LogOut size={20} />
-        <span>Cerrar sesión</span>
-      </button>
-      <button className="hamburger-item" onClick={handleImportExport}>
-        <ArrowLeftRight size={20} />
-        <span>Importar / Exportar</span>
-      </button>
-      <button className="hamburger-item" onClick={handleContact}>
-        <MessageSquare size={20} />
-        <span>Contacto</span>
-      </button>
-    </nav>
-  </div>
-)}
+          <nav className="hamburger-nav">
+            <button className="hamburger-item" onClick={handleTeam}>
+              <Users size={20} />
+              <span>Equipo</span>
+            </button>
+            <button className="hamburger-item" onClick={handleSettings}>
+              <Settings size={20} />
+              <span>Configuración</span>
+            </button>
+            <button
+              className="hamburger-item hamburger-item--danger"
+              onClick={handleLogout}
+            >
+              <LogOut size={20} />
+              <span>Cerrar sesión</span>
+            </button>
+            <button className="hamburger-item" onClick={handleImportExport}>
+              <ArrowLeftRight size={20} />
+              <span>Importar / Exportar</span>
+            </button>
+            <button className="hamburger-item" onClick={handleContact}>
+              <MessageSquare size={20} />
+              <span>Contacto</span>
+            </button>
+          </nav>
+        </div>
+      )}
     </>
   );
 }
