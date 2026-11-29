@@ -133,6 +133,7 @@ export function PriceHistoryChart({
             strokeWidth={2}
             dot={{ fill: "#E8590C", r: 4 }}
             activeDot={{ r: 6 }}
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>
