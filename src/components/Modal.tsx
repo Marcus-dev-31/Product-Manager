@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { AnimationEvent, ReactNode } from "react";
 
 interface ModalProps {
@@ -16,6 +16,29 @@ export function Modal({ onClose, children }: ModalProps) {
     if (!closing) return;
     onClose();
   };
+
+  useEffect(() => {
+  const vv = window.visualViewport;
+  if (!vv) return;
+
+  const update = () => {
+    const root = document.documentElement.style;
+    root.setProperty("--vv-height", `${vv.height}px`);
+    root.setProperty("--vv-top", `${vv.offsetTop}px`);
+  };
+
+  update();
+  vv.addEventListener("resize", update);
+  vv.addEventListener("scroll", update);
+
+  return () => {
+    vv.removeEventListener("resize", update);
+    vv.removeEventListener("scroll", update);
+    const root = document.documentElement.style;
+    root.removeProperty("--vv-height");
+    root.removeProperty("--vv-top");
+  };
+}, []);
 
   return (
     <div

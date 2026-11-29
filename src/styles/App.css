@@ -423,7 +423,10 @@ body {
 /* ── Modal overlay ── */
 .modal-overlay {
   position: fixed;
-  inset: 0;
+  top: var(--vv-top, 0);
+  left: 0;
+  right: 0;
+  height: var(--vv-height, 100dvh);
   background: rgba(28, 25, 23, 0.6);
   display: flex;
   align-items: flex-end;
@@ -431,10 +434,12 @@ body {
   z-index: 200;
   animation: fadeIn 0.25s var(--ease-out);
 }
+
 .modal-container {
   background: var(--color-surface);
   width: 100%;
   max-width: 32rem;
+  max-height: 100%;
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   overflow: hidden;
   display: flex;
