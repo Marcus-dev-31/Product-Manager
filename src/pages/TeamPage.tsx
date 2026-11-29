@@ -14,6 +14,7 @@ export function TeamPage() {
   const [inviteCode, setInviteCode] = useState("");
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -31,13 +32,13 @@ export function TeamPage() {
     load();
   }, []);
 
+  const inviteLink = `https://precify.marcusveliz.dev/join?code=${inviteCode}`;
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(inviteCode);
+    navigator.clipboard.writeText(inviteLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
-  const inviteLink = `https://precify.marcusveliz.dev/join?code=${inviteCode}`;
 
   const handleShare = async () => {
     const message = `Te invito a unirte a nuestro negocio en Precify: ${inviteLink}`;
@@ -64,9 +65,11 @@ export function TeamPage() {
     );
   };
 
-  const handleRemove = async (id: string) => {
-    await removeUser(id);
-    setTeam((prev) => prev.filter((m) => m.id !== id));
+  const handleConfirmRemove = async () => {
+    if (!memberToRemove) return;
+    await removeUser(memberToRemove.id);
+    setTeam((prev) => prev.filter((m) => m.id !== memberToRemove.id));
+    setMemberToRemove(null);
   };
 
   const roleLabel = (role: string) => {
@@ -87,18 +90,16 @@ export function TeamPage() {
       </div>
 
       <div className="team-invite">
-        <p className="team-invite-label">Código de invitación</p>
+        <p className="team-invite-label">Invitar al equipo</p>
         <p className="team-invite-hint">
           Compartí el link y tu equipo entra directo, sin escribir el código
         </p>
-        <div className="team-invite-row">
-          <span className="team-invite-code">{inviteCode}</span>
-          <button className="team-invite-copy" onClick={handleCopy}>
-            {copied ? "¡Copiado!" : "Copiar código"}
-          </button>
-        </div>
-        <button className="team-invite-copy" onClick={handleShare}>
+        <span className="team-invite-code">{inviteCode}</span>
+        <button className="team-invite-share" onClick={handleShare}>
           Compartir invitación
+        </button>
+        <button className="team-invite-copy-link" onClick={handleCopy}>
+          {copied ? "¡Link copiado!" : "Copiar link"}
         </button>
       </div>
 
@@ -131,7 +132,7 @@ export function TeamPage() {
                 </select>
                 <button
                   className="team-remove-btn"
-                  onClick={() => handleRemove(member.id)}
+                  onClick={() => setMemberToRemove(member)}
                 >
                   Eliminar
                 </button>
@@ -140,6 +141,34 @@ export function TeamPage() {
           </div>
         ))}
       </div>
+      {memberToRemove && (
+        <div
+          className="team-confirm-overlay"
+          onClick={() => setMemberToRemove(null)}
+        >
+          <div className="team-confirm" onClick={(e) => e.stopPropagation()}>
+            <p className="team-confirm-title">¿Eliminar usuario?</p>
+            <p className="team-confirm-text">
+              <strong>{memberToRemove.email}</strong> va a perder el acceso al
+              negocio. Esta acción no se puede deshacer.
+            </p>
+            <div className="team-confirm-actions">
+              <button
+                className="team-confirm-cancel"
+                onClick={() => setMemberToRemove(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                className="team-confirm-delete"
+                onClick={handleConfirmRemove}
+              >
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
