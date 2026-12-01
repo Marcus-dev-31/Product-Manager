@@ -1,0 +1,144 @@
+/* ── Hero ── */
+.hero {
+  background: var(--color-accent-grad);
+  padding: 18px 20px 36px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.blob {
+  position: absolute;
+  right: -20px;
+  bottom: -50px;
+  width: 180px;
+  height: 180px;
+  border-radius: 99px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.18),
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.heroRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.hero h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.close {
+  flex-shrink: 0;
+  margin-left: 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Body ── */
+.body {
+  padding: 20px;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.priceLabel,
+.unitLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-light);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.priceValue {
+  color: var(--color-accent);
+}
+
+.unitRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.unitValue {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.dates {
+  display: flex;
+  gap: 14px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+  font-size: 11px;
+  color: var(--color-text-lighter);
+  font-weight: 500;
+}
+
+.dateItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Footer ── */
+.deleteWarning {
+  margin: 0 20px 12px;
+  padding: 14px;
+  background: var(--color-danger-light);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-danger);
+  text-align: center;
+}
+
+.footer {
+  padding: 16px 20px 24px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--color-border);
+}

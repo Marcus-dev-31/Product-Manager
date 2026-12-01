@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Pencil, Trash2, Calendar, Clock, X } from "lucide-react";
-import { Button } from "./Button";
-import { Product } from "../services/productService";
-import { relativeDate } from "../utils/date";
-import { formatARS } from "../utils/format";
+import type { Product } from "../services/productService.js";
+import { relativeDate } from "../utils/date.js";
+import { formatARS } from "../utils/format.js";
+import { Button } from "./Button.js";
+import { ModalHandle } from "./ModalHandle.js";
 import { PriceHistoryChart } from "./PriceHistoryChart.js";
+import styles from "./ProductDetailModal.module.css";
 
 interface ProductDetailModalProps {
   onClose: () => void;
@@ -39,46 +41,46 @@ export const ProductDetailModal = ({
 
   return (
     <>
-      <div className="detail-hero">
-        <div className="modal-handle" />
-        <div className="detail-blob" aria-hidden />
-        <div className="detail-hero-row">
+      <div className={styles.hero}>
+        <ModalHandle />
+        <div className={styles.blob} aria-hidden />
+        <div className={styles.heroRow}>
           <div>
-            <span className="detail-hero-eyebrow">
+            <span className={styles.eyebrow}>
               {isEditing ? "Editando" : "Producto"}
             </span>
             <h2>{product.name}</h2>
           </div>
-          <button className="detail-hero-close" onClick={onClose}>
+          <button className={styles.close} onClick={onClose}>
             <X size={16} />
           </button>
         </div>
       </div>
 
-      <div className="detail-body">
+      <div className={styles.body}>
         {!isEditing ? (
           <>
-            <div className="detail-price-row">
-              <span className="detail-price-label">Precio</span>
-              <span className="detail-price-value">
+            <div className={styles.priceRow}>
+              <span className={styles.priceLabel}>Precio</span>
+              <span className={styles.priceValue}>
                 {formatARS(product.price)}
               </span>
             </div>
 
             {product.unitPrice && (
-              <div className="detail-unit-row">
-                <span className="detail-unit-label">Precio Unitario</span>
-                <span className="detail-unit-value">
+              <div className={styles.unitRow}>
+                <span className={styles.unitLabel}>Precio Unitario</span>
+                <span className={styles.unitValue}>
                   {formatARS(product.unitPrice)}
                 </span>
               </div>
             )}
 
-            <div className="detail-dates">
-              <span className="date-item">
+            <div className={styles.dates}>
+              <span className={styles.dateItem}>
                 <Calendar size={13} /> creado {relativeDate(product.createdAt)}
               </span>
-              <span className="date-item">
+              <span className={styles.dateItem}>
                 <Clock size={13} /> editado {relativeDate(product.updatedAt)}
               </span>
             </div>
@@ -129,10 +131,10 @@ export const ProductDetailModal = ({
       </div>
 
       {isDelete && (
-        <div className="delete-warning-box">¿Eliminar este producto?</div>
+        <div className={styles.deleteWarning}>¿Eliminar este producto?</div>
       )}
 
-      <div className="detail-footer">
+      <div className={styles.footer}>
         {isEditing ? (
           <>
             <Button variant="confirm" onClick={handleConfirmEdit}>

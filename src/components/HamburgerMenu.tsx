@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../config.js";
 import {
   Settings,
   LogOut,
@@ -10,6 +9,8 @@ import {
   ArrowLeftRight,
   MessageSquare,
 } from "lucide-react";
+import { API_URL } from "../config.js";
+import styles from "./HamburgerMenu.module.css";
 
 export function HamburgerMenu() {
   const [open, setOpen] = useState(false);
@@ -64,7 +65,7 @@ export function HamburgerMenu() {
 
   return (
     <>
-      <button className="hamburger-btn" onClick={() => setOpen(true)}>
+      <button className={styles.trigger} onClick={() => setOpen(true)}>
         <Menu size={20} />
       </button>
 
@@ -72,36 +73,36 @@ export function HamburgerMenu() {
         <div
           className={
             closing
-              ? "hamburger-overlay hamburger-overlay--closing"
-              : "hamburger-overlay"
+              ? `${styles.overlay} ${styles.overlayClosing}`
+              : styles.overlay
           }
           onAnimationEnd={handleAnimationEnd}
         >
-          <button className="hamburger-close" onClick={handleClose}>
+          <button className={styles.close} onClick={handleClose}>
             <X size={24} />
           </button>
 
-          <nav className="hamburger-nav">
-            <button className="hamburger-item" onClick={handleTeam}>
+          <nav className={styles.nav}>
+            <button className={styles.item} onClick={handleTeam}>
               <Users size={20} />
               <span>Equipo</span>
             </button>
-            <button className="hamburger-item" onClick={handleSettings}>
+            <button className={styles.item} onClick={handleSettings}>
               <Settings size={20} />
               <span>Configuración</span>
             </button>
             <button
-              className="hamburger-item hamburger-item--danger"
+              className={`${styles.item} ${styles.itemDanger}`}
               onClick={handleLogout}
             >
               <LogOut size={20} />
               <span>Cerrar sesión</span>
             </button>
-            <button className="hamburger-item" onClick={handleImportExport}>
+            <button className={styles.item} onClick={handleImportExport}>
               <ArrowLeftRight size={20} />
               <span>Importar / Exportar</span>
             </button>
-            <button className="hamburger-item" onClick={handleContact}>
+            <button className={styles.item} onClick={handleContact}>
               <MessageSquare size={20} />
               <span>Contacto</span>
             </button>
