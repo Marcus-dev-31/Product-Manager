@@ -1,0 +1,30 @@
+.fab {
+  position: fixed;
+  right: 18px;
+  bottom: 30px;
+  height: 58px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--color-accent-grad);
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-glow);
+  z-index: 60;
+  font-family: var(--font-base);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.fab:hover {
+  transform: translateY(-2px);
+}
+
+.fab:active {
+  transform: translateY(0);
+}

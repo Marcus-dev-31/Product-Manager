@@ -1,14 +1,15 @@
-import { Plus } from 'lucide-react'
+import { Plus } from "lucide-react";
+import styles from "./BottomBar.module.css";
 
 interface BottomBarProps {
-    onAdd: () => void
+  onAdd: () => void;
 }
 
 export const BottomBar = ({ onAdd }: BottomBarProps) => {
-    return (
-        <button className="fab" onClick={onAdd}>
-            <Plus size={20} />
-            Agregar
-        </button>
-    )
-}
+  return (
+    <button className={styles.fab} onClick={onAdd}>
+      <Plus size={20} />
+      Agregar
+    </button>
+  );
+};

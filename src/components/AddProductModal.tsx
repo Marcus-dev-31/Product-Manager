@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
 import { X } from "lucide-react";
-import { Button } from "./Button";
+import { Button } from "./Button.js";
+import { ModalHandle } from "./ModalHandle.js";
+import styles from "./AddProductModal.module.css";
 
 interface AddProductModalProps {
   onClose: () => void;
@@ -22,16 +24,16 @@ export const AddProductModal = ({
 
   return (
     <>
-      <div className="modal-handle" />
+      <ModalHandle />
 
-      <div className="add-modal-header">
+      <div className={styles.header}>
         <h2>Agregar Producto</h2>
-        <button className="add-modal-close" onClick={onClose}>
+        <button className={styles.close} onClick={onClose}>
           <X size={18} />
         </button>
       </div>
 
-      <div className="add-modal-body">
+      <div className={styles.body}>
         <div className="form-group">
           <label>Nombre del producto</label>
           <input
@@ -89,7 +91,7 @@ export const AddProductModal = ({
         </div>
       </div>
 
-      <div className="modal-footer">
+      <div className={styles.footer}>
         <Button variant="neutral" onClick={onClose}>
           Cerrar
         </Button>

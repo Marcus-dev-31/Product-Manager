@@ -1,0 +1,39 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0 1rem;
+  height: 50px;
+  box-shadow: var(--shadow-md);
+}
+
+.icon {
+  color: var(--color-accent);
+}
+
+.bar input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text);
+  font-family: var(--font-base);
+}
+
+.clearBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--color-bg-2);
+  color: var(--color-text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+}

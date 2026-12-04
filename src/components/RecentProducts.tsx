@@ -1,7 +1,9 @@
 import { useRef } from "react";
-import { Product } from "../services/productService";
-import { relativeDate } from "../utils/date";
-import { formatARS } from "../utils/format";
+import type { Product } from "../services/productService.js";
+import { relativeDate } from "../utils/date.js";
+import { formatARS } from "../utils/format.js";
+import { SectionLabel } from "./SectionLabel.js";
+import styles from "./RecentProducts.module.css";
 
 interface RecentProductsProps {
   products: Product[];
@@ -41,13 +43,10 @@ export const RecentProducts = ({ products, onSelect }: RecentProductsProps) => {
 
   return (
     <>
-      <div className="section-label">
-        <span className="section-label-title">Editados recién</span>
-        <span className="section-label-count">{recentProducts.length}</span>
-      </div>
+      <SectionLabel title="Editados recién" count={recentProducts.length} />
       <div
         ref={rowRef}
-        className="recent-row"
+        className={styles.row}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
@@ -56,14 +55,12 @@ export const RecentProducts = ({ products, onSelect }: RecentProductsProps) => {
         {recentProducts.map((p, index) => (
           <button
             key={p.id}
-            className={`recent-chip ${index === 0 ? "is-newest" : ""}`}
+            className={`${styles.chip} ${index === 0 ? styles.newest : ""}`}
             onClick={() => onSelect(p)}
           >
-            <span className="recent-chip-time">
-              {relativeDate(p.updatedAt)}
-            </span>
-            <span className="recent-chip-name">{p.name}</span>
-            <span className="recent-chip-price">{formatARS(p.price)}</span>
+            <span className={styles.time}>{relativeDate(p.updatedAt)}</span>
+            <span className={styles.name}>{p.name}</span>
+            <span className={styles.price}>{formatARS(p.price)}</span>
           </button>
         ))}
       </div>

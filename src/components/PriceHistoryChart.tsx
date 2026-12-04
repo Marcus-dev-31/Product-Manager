@@ -10,10 +10,11 @@ import {
 } from "recharts";
 import {
   getProductHistory,
-  PriceHistoryEntry,
+  type PriceHistoryEntry,
 } from "../services/productService.js";
 import { formatARS } from "../utils/format.js";
 import { relativeDate } from "../utils/date.js";
+import styles from "./PriceHistoryChart.module.css";
 
 interface Props {
   productId: string;
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const EmptyHistory = () => (
-  <div className="price-history-empty">
+  <div className={styles.empty}>
     <p>Todavía no hay historial de precios.</p>
     <p>Aparecerá acá cuando edites el precio por primera vez.</p>
   </div>
@@ -73,9 +74,9 @@ export function PriceHistoryChart({
   // Cargando o error: misma estructura que el gráfico, así ocupa el mismo alto
   if (loading || failed) {
     return (
-      <div className="price-history-chart">
-        <p className="price-history-title">Historial de precios</p>
-        <div className="price-history-skeleton">
+      <div className={styles.chart}>
+        <p className={styles.title}>Historial de precios</p>
+        <div className={styles.skeleton}>
           {failed ? "El historial se ve solo con internet" : "Cargando..."}
         </div>
       </div>
@@ -84,7 +85,7 @@ export function PriceHistoryChart({
 
   const chartData = [
     ...history.map((h) => ({
-      price: h.price,
+      price: h.price, 
       date: relativeDate(h.createdAt),
     })),
     {
@@ -96,8 +97,8 @@ export function PriceHistoryChart({
   if (chartData.length < 2) return <EmptyHistory />;
 
   return (
-    <div className="price-history-chart">
-      <p className="price-history-title">Historial de precios</p>
+    <div className={styles.chart}>
+      <p className={styles.title}>Historial de precios</p>
       <ResponsiveContainer width="100%" height={180}>
         <LineChart
           data={chartData}

@@ -1,6 +1,7 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import styles from "./Button.module.css";
 
-type ButtonVariant = "confirm" | "cancel" | "add" | "neutral";
+type ButtonVariant = "confirm" | "cancel" | "neutral";
 
 interface ButtonProps {
   variant: ButtonVariant;
@@ -9,15 +10,8 @@ interface ButtonProps {
 }
 
 export const Button = ({ variant, onClick, children }: ButtonProps) => {
-  const classes: Record<ButtonVariant, string> = {
-    confirm: "btn-confirm",
-    cancel: "btn-cancel",
-    add: "btn-add",
-    neutral: "btn-neutral",
-  };
-
   return (
-    <button className={classes[variant]} onClick={onClick}>
+    <button className={styles[variant]} onClick={onClick}>
       {children}
     </button>
   );

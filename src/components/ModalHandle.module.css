@@ -1,0 +1,13 @@
+.handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+}
+
+.handle::after {
+  content: "";
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--color-border-strong);
+}
