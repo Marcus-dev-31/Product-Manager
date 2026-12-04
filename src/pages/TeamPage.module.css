@@ -1,0 +1,201 @@
+.loading {
+    padding: 2rem;
+    text-align: center;
+    color: var(--color-text-soft);
+}
+
+.invite {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.inviteLabel {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.inviteHint {
+    font-size: 12px;
+    color: var(--color-text-soft);
+    margin-bottom: 12px;
+}
+
+.inviteCode {
+    flex: 1;
+    font-size: 12px;
+    font-family: monospace;
+    background: #f7f3ee;
+    padding: 10px 12px;
+    border-radius: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    word-break: break-all;
+}
+
+.sectionTitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+}
+
+.member {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    margin-bottom: 8px;
+}
+
+.memberInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.memberEmail {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.role {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.roleAdmin {
+    background: rgba(232, 89, 12, 0.15);
+    color: var(--color-accent);
+}
+
+.roleEditor {
+    background: rgba(56, 161, 105, 0.15);
+    color: #38a169;
+}
+
+.roleViewer {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--color-text-soft);
+}
+
+.memberActions {
+    display: flex;
+    gap: 8px;
+}
+
+.roleSelect {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.removeBtn {
+    padding: 6px 12px;
+    background: none;
+    border: 1.5px solid #e53e3e;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    color: #e53e3e;
+    cursor: pointer;
+}
+
+.inviteShare {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-primary, #e8590c);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inviteCopyLink {
+    width: 100%;
+    padding: 11px;
+    border: 1.5px solid var(--color-primary, #e8590c);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-primary, #e8590c);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.confirmOverlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+}
+
+.confirm {
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.confirmTitle {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.confirmText {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    word-break: break-word;
+}
+
+.confirmActions {
+    display: flex;
+    gap: 10px;
+}
+
+.confirmCancel,
+.confirmDelete {
+    flex: 1;
+    padding: 11px;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.confirmCancel {
+    border: 1.5px solid #ddd;
+    background: transparent;
+}
+
+.confirmDelete {
+    border: none;
+    background: #c92a2a;
+    color: #fff;
+}

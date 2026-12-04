@@ -8,6 +8,8 @@ import {
   ProductRow,
 } from "../utils/excel.js";
 import { createProduct, getProducts } from "../services/productService.js";
+import layout from "./SubPage.module.css";
+import styles from "./ImportExportPage.module.css";
 
 export function ImportExportPage() {
   const navigate = useNavigate();
@@ -87,26 +89,26 @@ export function ImportExportPage() {
   };
 
   return (
-    <div className="settings-page">
-      <div className="settings-header">
-        <button className="settings-back" onClick={() => navigate("/")}>
+    <div className={layout.page}>
+      <div className={layout.header}>
+        <button className={layout.back} onClick={() => navigate("/")}>
           ←
         </button>
         <h2>Importar / Exportar</h2>
       </div>
 
-      <div className="ie-section">
-        <p className="ie-section-title">Exportar productos</p>
-        <p className="ie-section-hint">
+      <div className={styles.section}>
+        <p className={styles.title}>Exportar productos</p>
+        <p className={styles.hint}>
           Descargá tu lista de productos para editarla o hacer un respaldo
         </p>
-        <div className="ie-buttons">
-          <button className="ie-btn" onClick={handleExportExcel}>
+        <div className={styles.buttons}>
+          <button className={styles.btn} onClick={handleExportExcel}>
             <Table size={18} />
             <span>Exportar Excel</span>
             <Download size={14} />
           </button>
-          <button className="ie-btn" onClick={handleExportCSV}>
+          <button className={styles.btn} onClick={handleExportCSV}>
             <FileText size={18} />
             <span>Exportar CSV</span>
             <Download size={14} />
@@ -114,15 +116,15 @@ export function ImportExportPage() {
         </div>
       </div>
 
-      <div className="ie-section">
-        <p className="ie-section-title">Importar productos</p>
-        <p className="ie-section-hint">
+      <div className={styles.section}>
+        <p className={styles.title}>Importar productos</p>
+        <p className={styles.hint}>
           El archivo debe tener las columnas: <strong>nombre</strong>,{" "}
           <strong>precio</strong> y opcionalmente{" "}
           <strong>precioUnitario</strong>
         </p>
         <button
-          className="ie-btn ie-btn--primary"
+          className={`${styles.btn} ${styles.btnPrimary}`}
           onClick={() => fileInputRef.current?.click()}
           disabled={importing}
         >
@@ -136,14 +138,14 @@ export function ImportExportPage() {
           onChange={handleImport}
           style={{ display: "none" }}
         />
-        {error && <p className="settings-error">{error}</p>}
+        {error && <p className={layout.error}>{error}</p>}
         {importResult && (
-          <div className="ie-result">
-            <p className="ie-result-success">
+          <div className={styles.result}>
+            <p className={styles.resultSuccess}>
               ✓ {importResult.success} productos importados
             </p>
             {importResult.errors > 0 && (
-              <p className="ie-result-error">
+              <p className={styles.resultError}>
                 ✗ {importResult.errors} filas con error
               </p>
             )}

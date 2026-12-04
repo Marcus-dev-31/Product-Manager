@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { API_URL } from "../config.js";
+import layout from "./SubPage.module.css";
+import styles from "./ContactPage.module.css";
 
 export function ContactPage() {
   const navigate = useNavigate();
@@ -42,32 +44,32 @@ export function ContactPage() {
   };
 
   return (
-    <div className="settings-page">
-      <div className="settings-header">
-        <button className="settings-back" onClick={() => navigate("/")}>
+    <div className={layout.page}>
+      <div className={layout.header}>
+        <button className={layout.back} onClick={() => navigate("/")}>
           ←
         </button>
         <h2>Contacto</h2>
       </div>
 
       {success ? (
-        <div className="contact-success">
-          <p className="contact-success-title">¡Mensaje enviado!</p>
-          <p className="contact-success-text">
+        <div className={styles.success}>
+          <p className={styles.successTitle}>¡Mensaje enviado!</p>
+          <p className={styles.successText}>
             Gracias por escribirnos. Te respondemos a la brevedad.
           </p>
-          <button className="settings-save" onClick={() => navigate("/")}>
+          <button className={layout.save} onClick={() => navigate("/")}>
             Volver a la app
           </button>
         </div>
       ) : (
-        <div className="settings-section">
-          {error && <p className="settings-error">{error}</p>}
+        <div className={layout.section}>
+          {error && <p className={layout.error}>{error}</p>}
 
-          <div className="contact-field">
-            <label className="settings-label">Nombre</label>
+          <div className={styles.field}>
+            <label className={layout.label}>Nombre</label>
             <input
-              className="settings-input"
+              className={layout.input}
               type="text"
               placeholder="Tu nombre"
               value={name}
@@ -75,10 +77,10 @@ export function ContactPage() {
             />
           </div>
 
-          <div className="contact-field">
-            <label className="settings-label">Email</label>
+          <div className={styles.field}>
+            <label className={layout.label}>Email</label>
             <input
-              className="settings-input"
+              className={layout.input}
               type="email"
               placeholder="tu@email.com"
               value={email}
@@ -86,10 +88,10 @@ export function ContactPage() {
             />
           </div>
 
-          <div className="contact-field">
-            <label className="settings-label">Tipo de consulta</label>
+          <div className={styles.field}>
+            <label className={layout.label}>Tipo de consulta</label>
             <select
-              className="settings-input"
+              className={layout.input}
               value={type}
               onChange={(e) =>
                 setType(e.target.value as "peticion" | "consulta" | "proyecto")
@@ -101,10 +103,10 @@ export function ContactPage() {
             </select>
           </div>
 
-          <div className="contact-field">
-            <label className="settings-label">Mensaje</label>
+          <div className={styles.field}>
+            <label className={layout.label}>Mensaje</label>
             <textarea
-              className="settings-input contact-textarea"
+              className={`${layout.input} ${styles.textarea}`}
               placeholder="Escribí tu mensaje acá..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -113,7 +115,7 @@ export function ContactPage() {
           </div>
 
           <button
-            className="settings-save"
+            className={layout.save}
             onClick={handleSubmit}
             disabled={loading}
           >

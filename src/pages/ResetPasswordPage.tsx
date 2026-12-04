@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, Eye, EyeOff, ArrowRight, Tag } from "lucide-react";
 import { API_URL } from "../config.js";
+import styles from "./AuthPage.module.css";
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -54,16 +55,16 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="auth-page">
-        <div className="auth-logo">
-          <div className="auth-logo-icon">
+      <div className={styles.page}>
+        <div className={styles.logo}>
+          <div className={styles.logoIcon}>
             <Tag size={22} />
           </div>
-          <span className="auth-logo-name">Precify</span>
+          <span className={styles.logoName}>Precify</span>
         </div>
-        <h1 className="auth-title">Link inválido</h1>
-        <p className="auth-subtitle">Este link no es válido o ya expiró.</p>
-        <div className="auth-footer">
+        <h1 className={styles.title}>Link inválido</h1>
+        <p className={styles.subtitle}>Este link no es válido o ya expiró.</p>
+        <div className={styles.footer}>
           <p>
             <Link to="/forgot-password">Solicitá uno nuevo</Link>
           </p>
@@ -73,31 +74,31 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-logo">
-        <div className="auth-logo-icon">
+    <div className={styles.page}>
+      <div className={styles.logo}>
+        <div className={styles.logoIcon}>
           <Tag size={22} />
         </div>
-        <span className="auth-logo-name">Precify</span>
+        <span className={styles.logoName}>Precify</span>
       </div>
 
-      <h1 className="auth-title">Nueva contraseña</h1>
-      <p className="auth-subtitle">Ingresá tu nueva contraseña</p>
+      <h1 className={styles.title}>Nueva contraseña</h1>
+      <p className={styles.subtitle}>Ingresá tu nueva contraseña</p>
 
       {success ? (
-        <div className="auth-form">
-          <div className="auth-success">
+        <div className={styles.form}>
+          <div className={styles.success}>
             ✓ Contraseña actualizada. Redirigiendo al login...
           </div>
         </div>
       ) : (
-        <div className="auth-form">
-          {error && <div className="auth-error">{error}</div>}
+        <div className={styles.form}>
+          {error && <div className={styles.error}>{error}</div>}
 
           <div className="form-group">
             <label>Nueva contraseña</label>
-            <div className="auth-input-wrap">
-              <Lock size={16} className="auth-input-icon" />
+            <div className={styles.inputWrap}>
+              <Lock size={16} className={styles.inputIcon} />
               <input
                 className="input-field"
                 type={showPassword ? "text" : "password"}
@@ -109,7 +110,7 @@ export function ResetPasswordPage() {
                 }}
               />
               <button
-                className="auth-input-toggle"
+                className={styles.inputToggle}
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -119,8 +120,8 @@ export function ResetPasswordPage() {
 
           <div className="form-group">
             <label>Confirmar contraseña</label>
-            <div className="auth-input-wrap">
-              <Lock size={16} className="auth-input-icon" />
+            <div className={styles.inputWrap}>
+              <Lock size={16} className={styles.inputIcon} />
               <input
                 className="input-field"
                 type={showPassword ? "text" : "password"}
@@ -135,7 +136,7 @@ export function ResetPasswordPage() {
           </div>
 
           <button
-            className="auth-submit"
+            className={styles.submit}
             onClick={handleSubmit}
             disabled={loading}
           >
@@ -145,7 +146,7 @@ export function ResetPasswordPage() {
         </div>
       )}
 
-      <div className="auth-footer">
+      <div className={styles.footer}>
         <p>
           ¿Recordaste tu contraseña? <Link to="/login">Iniciá sesión</Link>
         </p>

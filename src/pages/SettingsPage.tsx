@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { updateBusiness } from "../services/businessService.js";
+import layout from "./SubPage.module.css";
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -26,27 +27,27 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="settings-page">
-      <div className="settings-header">
-        <button className="settings-back" onClick={() => navigate("/")}>
+    <div className={layout.page}>
+      <div className={layout.header}>
+        <button className={layout.back} onClick={() => navigate("/")}>
           ←
         </button>
         <h2>Configuración</h2>
       </div>
 
-      <div className="settings-section">
-        <label className="settings-label">Nombre del negocio</label>
+      <div className={layout.section}>
+        <label className={layout.label}>Nombre del negocio</label>
         <input
-          className="settings-input"
+          className={layout.input}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nombre del negocio"
         />
-        {error && <p className="settings-error">{error}</p>}
-        {success && <p className="settings-success">¡Guardado!</p>}
+        {error && <p className={layout.error}>{error}</p>}
+        {success && <p className={layout.success}>¡Guardado!</p>}
         <button
-          className="settings-save"
+          className={layout.save}
           onClick={handleSubmit}
           disabled={loading}
         >

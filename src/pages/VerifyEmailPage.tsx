@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Tag } from "lucide-react";
 import { API_URL } from "../config.js";
+import styles from "./AuthPage.module.css";
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
@@ -38,30 +39,30 @@ export function VerifyEmailPage() {
   }, [token]);
 
   return (
-    <div className="auth-page">
-      <div className="auth-logo">
-        <div className="auth-logo-icon">
+    <div className={styles.page}>
+      <div className={styles.logo}>
+        <div className={styles.logoIcon}>
           <Tag size={22} />
         </div>
-        <span className="auth-logo-name">Precify</span>
+        <span className={styles.logoName}>Precify</span>
       </div>
 
       {status === "loading" && (
         <>
-          <h1 className="auth-title">Verificando...</h1>
-          <p className="auth-subtitle">Estamos verificando tu email</p>
+          <h1 className={styles.title}>Verificando...</h1>
+          <p className={styles.subtitle}>Estamos verificando tu email</p>
         </>
       )}
 
       {status === "success" && (
         <>
-          <h1 className="auth-title">¡Email verificado!</h1>
-          <p className="auth-subtitle">Tu email fue verificado correctamente</p>
-          <div className="auth-form">
-            <div className="auth-success">
+          <h1 className={styles.title}>¡Email verificado!</h1>
+          <p className={styles.subtitle}>Tu email fue verificado correctamente</p>
+          <div className={styles.form}>
+            <div className={styles.success}>
               ✓ Ya podés usar todas las funciones de Precify
             </div>
-            <Link to="/" className="auth-submit auth-submit-link">
+            <Link to="/" className={`${styles.submit} ${styles.submitLink}`}>
               Ir a la app
             </Link>
           </div>
@@ -70,9 +71,9 @@ export function VerifyEmailPage() {
 
       {status === "error" && (
         <>
-          <h1 className="auth-title">Link inválido</h1>
-          <p className="auth-subtitle">{error}</p>
-          <div className="auth-footer">
+          <h1 className={styles.title}>Link inválido</h1>
+          <p className={styles.subtitle}>{error}</p>
+          <div className={styles.footer}>
             <p>
               <Link to="/login">Volver al login</Link>
             </p>

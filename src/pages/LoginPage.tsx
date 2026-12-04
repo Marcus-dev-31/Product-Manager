@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Tag } from "lucide-react";
 import { API_URL } from "../config.js";
 import { useAuth } from "../context/AuthContext.js";
+import styles from "./AuthPage.module.css";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
@@ -46,24 +47,24 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-logo">
-        <div className="auth-logo-icon">
+    <div className={styles.page}>
+      <div className={styles.logo}>
+        <div className={styles.logoIcon}>
           <Tag size={22} />
         </div>
-        <span className="auth-logo-name">Precify</span>
+        <span className={styles.logoName}>Precify</span>
       </div>
 
-      <h1 className="auth-title">Bienvenido de vuelta</h1>
-      <p className="auth-subtitle">Ingresá tus datos para continuar</p>
+      <h1 className={styles.title}>Bienvenido de vuelta</h1>
+      <p className={styles.subtitle}>Ingresá tus datos para continuar</p>
 
-      <div className="auth-form">
-        {error && <div className="auth-error">{error}</div>}
+      <div className={styles.form}>
+        {error && <div className={styles.error}>{error}</div>}
 
         <div className="form-group">
           <label>Email</label>
-          <div className="auth-input-wrap">
-            <Mail size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Mail size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="email"
@@ -79,8 +80,8 @@ export const LoginPage = () => {
 
         <div className="form-group">
           <label>Contraseña</label>
-          <div className="auth-input-wrap">
-            <Lock size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Lock size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type={showPassword ? "text" : "password"}
@@ -92,7 +93,7 @@ export const LoginPage = () => {
               }}
             />
             <button
-              className="auth-input-toggle"
+              className={styles.inputToggle}
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -101,7 +102,7 @@ export const LoginPage = () => {
         </div>
 
         <button
-          className="auth-submit"
+          className={styles.submit}
           onClick={handleSubmit}
           disabled={loading}
         >
@@ -110,11 +111,11 @@ export const LoginPage = () => {
         </button>
       </div>
 
-      <div className="auth-footer">
+      <div className={styles.footer}>
         <p>
           ¿No tenés cuenta? <Link to="/register">Registrate</Link>
         </p>
-        <p className="auth-footer-spacing">
+        <p className={styles.footerSpacing}>
           ¿Olvidaste tu contraseña?{" "}
           <Link to="/forgot-password">Recuperala acá</Link>
         </p>
