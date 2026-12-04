@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, ArrowRight, Tag } from "lucide-react";
 import { API_URL } from "../config.js";
+import styles from "./AuthPage.module.css";
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -31,39 +32,39 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-logo">
-        <div className="auth-logo-icon">
+    <div className={styles.page}>
+      <div className={styles.logo}>
+        <div className={styles.logoIcon}>
           <Tag size={22} />
         </div>
-        <span className="auth-logo-name">Precify</span>
+        <span className={styles.logoName}>Precify</span>
       </div>
 
-      <h1 className="auth-title">Recuperar contraseña</h1>
-      <p className="auth-subtitle">
+      <h1 className={styles.title}>Recuperar contraseña</h1>
+      <p className={styles.subtitle}>
         Ingresá tu email y te mandamos un link para restablecer tu contraseña
       </p>
 
       {sent ? (
-        <div className="auth-form">
-          <div className="auth-success">
+        <div className={styles.form}>
+          <div className={styles.success}>
             ✓ Si el email existe, vas a recibir un link en los próximos minutos
           </div>
           <Link
             to="/login"
-            className="auth-submit"
+            className={styles.submit}
             style={{ textDecoration: "none", textAlign: "center" }}
           >
             Volver al login
           </Link>
         </div>
       ) : (
-        <div className="auth-form">
-          {error && <div className="auth-error">{error}</div>}
+        <div className={styles.form}>
+          {error && <div className={styles.error}>{error}</div>}
           <div className="form-group">
             <label>Email</label>
-            <div className="auth-input-wrap">
-              <Mail size={16} className="auth-input-icon" />
+            <div className={styles.inputWrap}>
+              <Mail size={16} className={styles.inputIcon} />
               <input
                 className="input-field"
                 type="email"
@@ -77,7 +78,7 @@ export function ForgotPasswordPage() {
             </div>
           </div>
           <button
-            className="auth-submit"
+            className={styles.submit}
             onClick={handleSubmit}
             disabled={loading}
           >
@@ -87,7 +88,7 @@ export function ForgotPasswordPage() {
         </div>
       )}
 
-      <div className="auth-footer">
+      <div className={styles.footer}>
         <p>
           ¿Recordaste tu contraseña? <Link to="/login">Iniciá sesión</Link>
         </p>

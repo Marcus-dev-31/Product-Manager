@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Building2, ArrowLeft, Sparkles } from "lucide-react";
 import { API_URL } from "../config.js";
 import { useAuth } from "../context/AuthContext.js";
+import styles from "./AuthPage.module.css";
 
 const BRAND_COLORS = ["#E8590C", "#3B82F6", "#8B5CF6", "#10B981", "#EC4899"];
 
@@ -64,23 +65,23 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="auth-page">
-      <button className="auth-back-btn" onClick={() => navigate("/login")}>
+    <div className={styles.page}>
+      <button className={styles.backBtn} onClick={() => navigate("/login")}>
         <ArrowLeft size={18} />
       </button>
 
-      <h1 className="auth-title" style={{ marginTop: 16 }}>
+      <h1 className={styles.title} style={{ marginTop: 16 }}>
         Creá tu negocio
       </h1>
-      <p className="auth-subtitle">Configurá tu espacio en Precify</p>
+      <p className={styles.subtitle}>Configurá tu espacio en Precify</p>
 
-      <div className="auth-form">
-        {error && <div className="auth-error">{error}</div>}
+      <div className={styles.form}>
+        {error && <div className={styles.error}>{error}</div>}
 
         <div className="form-group">
           <label>Nombre del negocio</label>
-          <div className="auth-input-wrap">
-            <Building2 size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Building2 size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="text"
@@ -96,8 +97,8 @@ export const RegisterPage = () => {
 
         <div className="form-group">
           <label>Email</label>
-          <div className="auth-input-wrap">
-            <Mail size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Mail size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="email"
@@ -113,8 +114,8 @@ export const RegisterPage = () => {
 
         <div className="form-group">
           <label>Contraseña</label>
-          <div className="auth-input-wrap">
-            <Lock size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Lock size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="password"
@@ -130,11 +131,11 @@ export const RegisterPage = () => {
 
         <div className="form-group">
           <label>Color de tu marca</label>
-          <div className="color-picker">
+          <div className={styles.colorPicker}>
             {BRAND_COLORS.map((color) => (
               <button
                 key={color}
-                className={`color-dot ${selectedColor === color ? "selected" : ""}`}
+                className={`${styles.colorDot} ${selectedColor === color ? styles.selected : ""}`}
                 style={{ backgroundColor: color }}
                 onClick={() => setSelectedColor(color)}
               />
@@ -143,7 +144,7 @@ export const RegisterPage = () => {
         </div>
 
         <button
-          className="auth-submit"
+          className={styles.submit}
           onClick={handleSubmit}
           disabled={loading}
         >
@@ -152,7 +153,7 @@ export const RegisterPage = () => {
         </button>
       </div>
 
-      <div className="auth-footer">
+      <div className={styles.footer}>
         <p>
           ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>
         </p>

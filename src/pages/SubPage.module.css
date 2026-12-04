@@ -1,0 +1,78 @@
+.page {
+    padding: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+}
+
+.header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.back {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    color: var(--color-text);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-soft);
+}
+
+.input {
+    padding: 12px 14px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input:focus {
+    border-color: var(--color-accent);
+}
+
+.save {
+    margin-top: 8px;
+    padding: 12px;
+    background: var(--color-accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.save:disabled {
+    opacity: 0.6;
+}
+
+.error {
+    font-size: 13px;
+    color: #e53e3e;
+}
+
+.success {
+    font-size: 13px;
+    color: #38a169;
+}

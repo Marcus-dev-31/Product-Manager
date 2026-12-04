@@ -7,6 +7,7 @@ import {
   removeUser,
   TeamMember,
 } from "../services/teamService.js";
+import layout from "./SubPage.module.css";
 
 export function TeamPage() {
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ export function TeamPage() {
   return (
     <div className="team-page">
       <div className="team-header">
-        <button className="settings-back" onClick={() => navigate("/")}>
+        <button className={layout.back} onClick={() => navigate("/")}>
           ←
         </button>
         <h2>Equipo</h2>

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Tag, Hash } from "lucide-react";
 import { API_URL } from "../config.js";
 import { useAuth } from "../context/AuthContext.js";
+import styles from "./AuthPage.module.css";
 
 export function JoinPage() {
   const navigate = useNavigate();
@@ -58,26 +59,26 @@ export function JoinPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-logo">
-        <div className="auth-logo-icon">
+    <div className={styles.page}>
+      <div className={styles.logo}>
+        <div className={styles.logoIcon}>
           <Tag size={22} />
         </div>
-        <span className="auth-logo-name">Precify</span>
+        <span className={styles.logoName}>Precify</span>
       </div>
 
-      <h1 className="auth-title">Unirse a un negocio</h1>
-      <p className="auth-subtitle">
+      <h1 className={styles.title}>Unirse a un negocio</h1>
+      <p className={styles.subtitle}>
         Ingresá el código que te compartió el admin
       </p>
 
-      <div className="auth-form">
-        {error && <div className="auth-error">{error}</div>}
+      <div className={styles.form}>
+        {error && <div className={styles.error}>{error}</div>}
 
         <div className="form-group">
           <label>Código de invitación</label>
-          <div className="auth-input-wrap">
-            <Hash size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Hash size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="text"
@@ -90,8 +91,8 @@ export function JoinPage() {
 
         <div className="form-group">
           <label>Email</label>
-          <div className="auth-input-wrap">
-            <Mail size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Mail size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type="email"
@@ -107,8 +108,8 @@ export function JoinPage() {
 
         <div className="form-group">
           <label>Contraseña</label>
-          <div className="auth-input-wrap">
-            <Lock size={16} className="auth-input-icon" />
+          <div className={styles.inputWrap}>
+            <Lock size={16} className={styles.inputIcon} />
             <input
               className="input-field"
               type={showPassword ? "text" : "password"}
@@ -120,7 +121,7 @@ export function JoinPage() {
               }}
             />
             <button
-              className="auth-input-toggle"
+              className={styles.inputToggle}
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -129,7 +130,7 @@ export function JoinPage() {
         </div>
 
         <button
-          className="auth-submit"
+          className={styles.submit}
           onClick={handleSubmit}
           disabled={loading}
         >
@@ -138,7 +139,7 @@ export function JoinPage() {
         </button>
       </div>
 
-      <div className="auth-footer">
+      <div className={styles.footer}>
         <p>
           ¿Querés crear tu propio negocio?{" "}
           <Link to="/register">Registrate</Link>
