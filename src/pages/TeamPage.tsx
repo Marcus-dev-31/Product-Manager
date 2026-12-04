@@ -5,9 +5,16 @@ import {
   getInviteCode,
   updateRole,
   removeUser,
-  TeamMember,
+  type TeamMember,
 } from "../services/teamService.js";
 import layout from "./SubPage.module.css";
+import styles from "./TeamPage.module.css";
+
+const roleClass: Record<TeamMember["role"], string> = {
+  ADMIN: styles.roleAdmin,
+  EDITOR: styles.roleEditor,
+  VIEWER: styles.roleViewer,
+};
 
 export function TeamPage() {
   const navigate = useNavigate();
@@ -79,47 +86,47 @@ export function TeamPage() {
     return "Solo lectura";
   };
 
-  if (loading) return <div className="team-loading">Cargando...</div>;
+  if (loading) return <div className={styles.loading}>Cargando...</div>;
 
   return (
-    <div className="team-page">
-      <div className="team-header">
+    <div className={layout.page}>
+      <div className={layout.header}>
         <button className={layout.back} onClick={() => navigate("/")}>
           ←
         </button>
         <h2>Equipo</h2>
       </div>
 
-      <div className="team-invite">
-        <p className="team-invite-label">Invitar al equipo</p>
-        <p className="team-invite-hint">
+      <div className={styles.invite}>
+        <p className={styles.inviteLabel}>Invitar al equipo</p>
+        <p className={styles.inviteHint}>
           Compartí el link y tu equipo entra directo, sin escribir el código
         </p>
-        <span className="team-invite-code">{inviteCode}</span>
-        <button className="team-invite-share" onClick={handleShare}>
+        <span className={styles.inviteCode}>{inviteCode}</span>
+        <button className={styles.inviteShare} onClick={handleShare}>
           Compartir invitación
         </button>
-        <button className="team-invite-copy-link" onClick={handleCopy}>
+        <button className={styles.inviteCopyLink} onClick={handleCopy}>
           {copied ? "¡Link copiado!" : "Copiar link"}
         </button>
       </div>
 
-      <div className="team-list">
-        <p className="team-section-title">Usuarios ({team.length})</p>
+      <div>
+        <p className={styles.sectionTitle}>Usuarios ({team.length})</p>
         {team.map((member) => (
-          <div key={member.id} className="team-member">
-            <div className="team-member-info">
-              <span className="team-member-email">{member.email}</span>
+          <div key={member.id} className={styles.member}>
+            <div className={styles.memberInfo}>
+              <span className={styles.memberEmail}>{member.email}</span>
               <span
-                className={`team-member-role team-member-role--${member.role.toLowerCase()}`}
+                className={`${styles.role} ${roleClass[member.role]}`}
               >
                 {roleLabel(member.role)}
               </span>
             </div>
             {member.role !== "ADMIN" && (
-              <div className="team-member-actions">
+              <div className={styles.memberActions}>
                 <select
-                  className="team-role-select"
+                  className={styles.roleSelect}
                   value={member.role}
                   onChange={(e) =>
                     handleRoleChange(
@@ -132,7 +139,7 @@ export function TeamPage() {
                   <option value="VIEWER">Solo lectura</option>
                 </select>
                 <button
-                  className="team-remove-btn"
+                  className={styles.removeBtn}
                   onClick={() => setMemberToRemove(member)}
                 >
                   Eliminar
@@ -144,24 +151,24 @@ export function TeamPage() {
       </div>
       {memberToRemove && (
         <div
-          className="team-confirm-overlay"
+          className={styles.confirmOverlay}
           onClick={() => setMemberToRemove(null)}
         >
-          <div className="team-confirm" onClick={(e) => e.stopPropagation()}>
-            <p className="team-confirm-title">¿Eliminar usuario?</p>
-            <p className="team-confirm-text">
+          <div className={styles.confirm} onClick={(e) => e.stopPropagation()}>
+            <p className={styles.confirmTitle}>¿Eliminar usuario?</p>
+            <p className={styles.confirmText}>
               <strong>{memberToRemove.email}</strong> va a perder el acceso al
               negocio. Esta acción no se puede deshacer.
             </p>
-            <div className="team-confirm-actions">
+            <div className={styles.confirmActions}>
               <button
-                className="team-confirm-cancel"
+                className={styles.confirmCancel}
                 onClick={() => setMemberToRemove(null)}
               >
                 Cancelar
               </button>
               <button
-                className="team-confirm-delete"
+                className={styles.confirmDelete}
                 onClick={handleConfirmRemove}
               >
                 Sí, eliminar
