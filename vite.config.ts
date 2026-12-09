@@ -8,11 +8,12 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Gestión de Precios',
-        short_name: 'Precios',
-        description: 'Gestión de precios Delivery 31',
-        theme_color: '#1a3a6b',
-        background_color: '#f4f6f9',
+        name: 'Precify',
+        short_name: 'Precify',
+        description: 'Gestión de precios para pequeños negocios',
+        theme_color: '#faf6f1',
+        background_color: '#faf6f1',
+        lang: 'es',
         display: 'standalone',
         start_url: '/',
         icons: [
