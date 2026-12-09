@@ -8,14 +8,14 @@
 .title {
     font-size: 13px;
     font-weight: 700;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 
 .hint {
     font-size: 13px;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
     line-height: 1.5;
 }
 
