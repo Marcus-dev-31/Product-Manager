@@ -100,7 +100,7 @@ export function TeamPage() {
       <div className={styles.invite}>
         <p className={styles.inviteLabel}>Invitar al equipo</p>
         <p className={styles.inviteHint}>
-          Compartí el link y tu equipo entra directo, sin escribir el código
+          Compartí la invitación y tu equipo entra directo.
         </p>
         <span className={styles.inviteCode}>{inviteCode}</span>
         <button className={styles.inviteShare} onClick={handleShare}>
