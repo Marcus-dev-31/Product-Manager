@@ -3,10 +3,12 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./styles/reset.css";
 import "./styles/variables.css";
-import App from "./App";
-import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import { SettingsPage } from "./pages/SettingsPage";
+import "./styles/global.css";
+import "./styles/forms.css";
+import { HomePage } from "./pages/HomePage.js";
+import { LoginPage } from "./pages/LoginPage.js";
+import { RegisterPage } from "./pages/RegisterPage.js";
+import { SettingsPage } from "./pages/SettingsPage.js";
 import { TeamPage } from "./pages/TeamPage.js";
 import { JoinPage } from "./pages/JoinPage.js";
 import { initSyncListener } from "./services/syncService.js";
@@ -16,11 +18,12 @@ import { ResetPasswordPage } from "./pages/ResetPasswordPage.js";
 import { VerifyEmailPage } from "./pages/VerifyEmailPage.js";
 import { ContactPage } from "./pages/ContactPage.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
+import { LoadingScreen } from "./components/LoadingScreen.js";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, loading } = useAuth();
 
-  if (loading) return <div className="auth-loading">Cargando...</div>;
+  if (loading) return <LoadingScreen />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   return <>{children}</>;
@@ -29,7 +32,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, role, loading } = useAuth();
 
-  if (loading) return <div className="auth-loading">Cargando...</div>;
+  if (loading) return <LoadingScreen />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (role !== "ADMIN") return <Navigate to="/" replace />;
 
@@ -39,7 +42,7 @@ const AdminRoute = ({ children }: { children: React.ReactNode }) => {
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, loading } = useAuth();
 
-  if (loading) return <div className="auth-loading">Cargando...</div>;
+  if (loading) return <LoadingScreen />;
   if (isAuthenticated) return <Navigate to="/" replace />;
 
   return <>{children}</>;
@@ -72,7 +75,7 @@ createRoot(document.getElementById("root")!).render(
             path="/"
             element={
               <ProtectedRoute>
-                <App />
+                <HomePage />
               </ProtectedRoute>
             }
           />

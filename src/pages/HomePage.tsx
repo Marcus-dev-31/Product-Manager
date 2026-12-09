@@ -1,0 +1,188 @@
+import { useState, useEffect } from "react";
+import { TrendingUp } from "lucide-react";
+import { useProducts } from "../hooks/useProducts.js";
+import type { Product } from "../services/productService.js";
+import { formatARS } from "../utils/format.js";
+import { Modal } from "../components/Modal.js";
+import { AddProductModal } from "../components/AddProductModal.js";
+import { ProductDetailModal } from "../components/ProductDetailModal.js";
+import { SearchBar } from "../components/SearchBar.js";
+import { ProductList } from "../components/ProductList.js";
+import { RecentProducts } from "../components/RecentProducts.js";
+import { Toast } from "../components/Toast.js";
+import { BottomBar } from "../components/BottomBar.js";
+import { HamburgerMenu } from "../components/HamburgerMenu.js";
+import styles from "./HomePage.module.css";
+
+export function HomePage() {
+    const {
+        products,
+        loading,
+        error,
+        duplicateError,
+        addProduct,
+        handleEdit,
+        handleDelete,
+        clearError,
+    } = useProducts();
+
+    const [query, setQuery] = useState<string>("");
+    const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [toast, setToast] = useState<string>("");
+
+    const selectedProduct = products.find((p) => p.id === selectedId) ?? null;
+    const handleSelect = (product: Product) => setSelectedId(product.id);
+
+    const lastEdit =
+        products.length > 0
+            ? [...products].sort(
+                (a, b) =>
+                    new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+            )[0]
+            : null;
+
+    const handleAdd = () => setIsAddOpen(true);
+
+    const handleAddProduct = async (
+        name: string,
+        price: string,
+        unitPrice: string,
+    ) => {
+        const success = await addProduct(name, price, unitPrice);
+        if (success) {
+            closeModal();
+            showToast("Producto agregado");
+        }
+    };
+
+    const handleEditProduct = async (newPrice: string, newUnitPrice: string) => {
+        if (!selectedProduct) return;
+        await handleEdit(selectedProduct.id, newPrice, newUnitPrice);
+        showToast("Precio actualizado");
+    };
+
+    const handleDeleteProduct = async (id: string) => {
+        await handleDelete(id);
+        closeDetailModal();
+        showToast("Producto eliminado");
+    };
+
+    const closeModal = () => {
+        setIsAddOpen(false);
+        clearError();
+    };
+
+    const closeDetailModal = () => setSelectedId(null);
+    const showToast = (message: string) => setToast(message);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(""), 3000);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    const filteredProducts = products.filter((p) => {
+        if (query === "") return false;
+        return p.name.toLowerCase().includes(query.toLowerCase());
+    });
+
+    return (
+        <div className={styles.page}>
+            {loading && <div className={styles.loading}>Cargando productos...</div>}
+            {error && <div className={styles.error}>{error}</div>}
+
+            <header className={styles.hero}>
+                <div className={styles.blob} aria-hidden />
+                <div className={styles.row}>
+                    <div>
+                        <div className={styles.eyebrowRow}>
+                            <span className={styles.eyebrow}>
+                                {localStorage.getItem("businessName") ?? "Mi Negocio"}
+                            </span>
+                        </div>
+                        <h1>Precify</h1>
+                    </div>
+                    <div className={styles.actions}>
+                        <div className={styles.counter}>
+                            <span className={styles.counterNum}>{products.length}</span>
+                            <span className={styles.counterLabel}>Items</span>
+                        </div>
+                        <HamburgerMenu />
+                    </div>
+                </div>
+                {lastEdit && (
+                    <div className={styles.trend}>
+                        <TrendingUp size={13} />
+                        <span className={styles.trendName}>
+                            Último cambio: {lastEdit.name}
+                        </span>
+                        <span className={styles.trendPrice}>
+                            {formatARS(lastEdit.price)}
+                        </span>
+                    </div>
+                )}
+            </header>
+
+            <main>
+                <div className={styles.searchSticky}>
+                    <SearchBar
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        onClear={() => setQuery("")}
+                    />
+                </div>
+
+                {!query && products.length === 0 && !loading && (
+                    <p className={styles.hint}>
+                        No tenés productos aún. ¡Agregá el primero!
+                    </p>
+                )}
+
+                {!query && products.length >= 5 && (
+                    <RecentProducts products={products} onSelect={handleSelect} />
+                )}
+
+                {!query && products.length > 0 && (
+                    <ProductList products={products} onSelect={handleSelect} />
+                )}
+
+                {query && filteredProducts.length > 0 && (
+                    <ProductList products={filteredProducts} onSelect={handleSelect} />
+                )}
+
+                {query && filteredProducts.length === 0 && (
+                    <p className={styles.hint}>No se encontraron productos</p>
+                )}
+            </main>
+
+            <BottomBar onAdd={handleAdd} />
+
+            {isAddOpen && (
+                <Modal onClose={closeModal}>
+                    {(requestClose) => (
+                        <AddProductModal
+                            onClose={requestClose}
+                            onAdd={handleAddProduct}
+                            duplicateError={duplicateError}
+                        />
+                    )}
+                </Modal>
+            )}
+
+            {selectedProduct && (
+                <Modal onClose={closeDetailModal}>
+                    {(requestClose) => (
+                        <ProductDetailModal
+                            onClose={requestClose}
+                            onEdit={handleEditProduct}
+                            product={selectedProduct}
+                            onDelete={handleDeleteProduct}
+                        />
+                    )}
+                </Modal>
+            )}
+            <Toast message={toast} />
+        </div>
+    );
+}
