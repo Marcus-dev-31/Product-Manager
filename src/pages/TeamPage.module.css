@@ -1,7 +1,7 @@
 .loading {
     padding: 2rem;
     text-align: center;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
 }
 
 .invite {
@@ -17,7 +17,7 @@
 .inviteLabel {
     font-size: 13px;
     font-weight: 700;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 4px;
@@ -25,7 +25,7 @@
 
 .inviteHint {
     font-size: 12px;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
     margin-bottom: 12px;
 }
 
@@ -46,7 +46,7 @@
 .sectionTitle {
     font-size: 13px;
     font-weight: 700;
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 8px;
@@ -92,7 +92,7 @@
 
 .roleViewer {
     background: rgba(0, 0, 0, 0.06);
-    color: var(--color-text-soft);
+    color: var(--color-text-light);
 }
 
 .memberActions {
