@@ -12,6 +12,15 @@
   animation: global(fadeIn) 0.25s var(--ease-out);
 }
 
+/* Desenfoque del fondo solo en computadoras (mouse o trackpad).
+   En el iPhone, combinado con la animación, Safari dibujaba cuadros raros. */
+@media (hover: hover) and (pointer: fine) {
+  .overlay {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
 .overlayClosing {
   animation: global(fadeOut) 0.25s var(--ease-out) forwards;
 }
@@ -34,11 +43,21 @@
 }
 
 @keyframes slideIn {
-  from { transform: translateY(50px); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(50px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes slideOut {
-  from { transform: translateY(0); }
-  to { transform: translateY(50px); }
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(50px);
+  }
 }
