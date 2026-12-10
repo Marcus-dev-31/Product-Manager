@@ -37,6 +37,8 @@ export const exportToCSV = (
   }));
 
   const ws = XLSX.utils.json_to_sheet(rows);
+  const nameWidth = Math.max(...rows.map((r) => r.nombre.length), 6) + 2;
+  ws["!cols"] = [{ wch: nameWidth }, { wch: 10 }, { wch: 15 }];
   const csv = XLSX.utils.sheet_to_csv(ws, { FS: ";" });
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
