@@ -19,6 +19,7 @@ import { VerifyEmailPage } from "./pages/VerifyEmailPage.js";
 import { ContactPage } from "./pages/ContactPage.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
 import { LoadingScreen } from "./components/LoadingScreen.js";
+import { UpdateBanner } from "./components/UpdateBanner.js";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -52,6 +53,7 @@ initSyncListener();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <UpdateBanner />
     <BrowserRouter>
       <AuthProvider>
         <Routes>
