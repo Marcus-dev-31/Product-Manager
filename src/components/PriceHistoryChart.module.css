@@ -13,6 +13,10 @@
   margin-bottom: 12px;
 }
 
+.plot {
+  height: 180px;
+}
+
 .skeleton {
   height: 180px;
   display: flex;
