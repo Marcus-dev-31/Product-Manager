@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { z } from "zod";
 import productsRouter from "./routes/products.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import { businessRouter } from "./routes/business.routes.js";
@@ -10,6 +11,9 @@ import { emailRouter } from "./routes/email.routes.js";
 import { contactRouter } from "./routes/contact.routes.js";
 import { authLimiter, contactLimiter } from "./middleware/rateLimiters.js";
 
+// Mensajes de error de Zod en español para todo lo que no tenga uno propio
+z.config(z.locales.es());
+
 const app = express();
 app.set("trust proxy", 1);
 const PORT = 3000;
@@ -17,14 +21,14 @@ const PORT = 3000;
 const allowedOrigins =
   process.env.NODE_ENV === "production"
     ? [
-        "https://precify.marcusveliz.dev",
-        "https://productmanager.marcusveliz.dev",
-      ]
+      "https://precify.marcusveliz.dev",
+      "https://productmanager.marcusveliz.dev",
+    ]
     : [
-        "http://localhost:5173",
-        "https://precify.marcusveliz.dev",
-        "https://productmanager.marcusveliz.dev",
-      ];
+      "http://localhost:5173",
+      "https://precify.marcusveliz.dev",
+      "https://productmanager.marcusveliz.dev",
+    ];
 
 app.use(
   cors({

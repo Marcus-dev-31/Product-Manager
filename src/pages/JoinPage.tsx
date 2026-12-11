@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Tag, Hash } from "lucide-react";
 import { API_URL } from "../config.js";
+import { isValidPassword, PASSWORD_RULES } from "../utils/password.js";
 import { useAuth } from "../context/AuthContext.js";
 import styles from "./AuthPage.module.css";
 
@@ -22,14 +23,8 @@ export function JoinPage() {
       setError("Completá todos los campos");
       return;
     }
-    if (
-      password.length < 8 ||
-      !/[A-Z]/.test(password) ||
-      !/[0-9]/.test(password)
-    ) {
-      setError(
-        "La contraseña debe tener al menos 8 caracteres, una mayúscula y un número",
-      );
+    if (!isValidPassword(password)) {
+      setError(PASSWORD_RULES);
       return;
     }
     setLoading(true);

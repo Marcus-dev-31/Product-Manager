@@ -48,7 +48,7 @@ export async function createProduct(
     res.status(201).json(product);
   } catch (error) {
     if (error instanceof ZodError) {
-      res.status(400).json({ error: error.issues });
+      res.status(400).json({ error: error.issues[0].message });
       return;
     }
     res.status(500).json({ error: "Error del servidor" });
@@ -95,7 +95,7 @@ export async function updateProduct(
     res.json(withHistoryCount(updated));
   } catch (error) {
     if (error instanceof ZodError) {
-      res.status(400).json({ error: error.issues });
+      res.status(400).json({ error: error.issues[0].message });
       return;
     }
     res.status(500).json({ error: "Error del servidor" });

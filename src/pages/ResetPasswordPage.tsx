@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, Eye, EyeOff, ArrowRight, Tag } from "lucide-react";
 import { API_URL } from "../config.js";
+import { isValidPassword, PASSWORD_RULES } from "../utils/password.js";
 import styles from "./AuthPage.module.css";
 
 export function ResetPasswordPage() {
@@ -19,6 +20,10 @@ export function ResetPasswordPage() {
   const handleSubmit = async () => {
     if (!password || !confirmPassword) {
       setError("Completá todos los campos");
+      return;
+    }
+    if (!isValidPassword(password)) {
+      setError(PASSWORD_RULES);
       return;
     }
     if (password !== confirmPassword) {

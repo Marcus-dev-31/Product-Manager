@@ -4,7 +4,7 @@ import { AuthRequest } from "../middleware/auth.middleware.js";
 import { z } from "zod";
 
 const updateRoleSchema = z.object({
-  role: z.enum(["EDITOR", "VIEWER"]),
+  role: z.enum(["EDITOR", "VIEWER"], "Rol inválido"),
 });
 
 export const getTeam = async (

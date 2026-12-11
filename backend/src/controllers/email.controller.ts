@@ -5,14 +5,15 @@ import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email.js";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import crypto from "crypto";
+import { emailSchema, passwordSchema } from "../schemas/auth.schema.js";
 
 const forgotPasswordSchema = z.object({
-  email: z.email(),
+  email: emailSchema,
 });
 
 const resetPasswordSchema = z.object({
-  token: z.string(),
-  password: z.string().min(6),
+  token: z.string("El link no es válido").min(1, "El link no es válido"),
+  password: passwordSchema,
 });
 
 // Genera un token aleatorio seguro

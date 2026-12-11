@@ -7,7 +7,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const contactSchema = z.object({
   name: z.string().min(2, "El nombre es requerido"),
   email: z.email("Email inválido"),
-  type: z.enum(["peticion", "consulta", "proyecto"]),
+  type: z.enum(["peticion", "consulta", "proyecto"], "Elegí un tipo de mensaje"),
   message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres"),
 });
 
