@@ -1,66 +1,225 @@
-import { getDB } from './db.js'
-import { Product, CreateProductData} from './productService.js'
+import { getDB, type SyncQueueItem } from "./db.js";
+import type {
+  Product,
+  CreateProductData,
+  UpdateProductData,
+} from "./productService.js";
 
-// Productos en caché 
+// ─── Cómo se guardan los datos offline ────────────────────────────────
+//
+// La caché ("products") guarda siempre la última foto que vino del
+// servidor. Lo que el usuario hizo sin conexión vive solo en la cola
+// ("syncQueue"). Lo que se muestra en pantalla es la caché con la cola
+// aplicada encima (ver getLocalProducts). Así una nunca pisa a la otra.
+
+const OFFLINE_PREFIX = "offline-";
+
+export const isOfflineId = (id: string): boolean =>
+  id.startsWith(OFFLINE_PREFIX);
+
+// ─── Caché de productos (foto del servidor) ───────────────────────────
+
 export const getCachedProducts = async (): Promise<Product[]> => {
-  const db = await getDB()
-  return db.getAll('products')
-}
+  const db = await getDB();
+  return db.getAll("products");
+};
 
 export const cacheProducts = async (products: Product[]): Promise<void> => {
-  const db = await getDB()
-  const tx = db.transaction('products', 'readwrite')
-  await tx.store.clear()
-  await Promise.all(products.map((p) => tx.store.put(p)))
-  await tx.done
-}
+  const db = await getDB();
+  const tx = db.transaction("products", "readwrite");
+  await tx.store.clear();
+  await Promise.all(products.map((p) => tx.store.put(p)));
+  await tx.done;
+};
 
 export const updateCachedProduct = async (product: Product): Promise<void> => {
-  const db = await getDB()
-  await db.put('products', product)
-}
+  const db = await getDB();
+  await db.put("products", product);
+};
 
 export const deleteCachedProduct = async (id: string): Promise<void> => {
-  const db = await getDB()
-  await db.delete('products', id)
-}
+  const db = await getDB();
+  await db.delete("products", id);
+};
 
-// Cola de sincronización
-export const enqueueOperation = async (
-  operation: 'create' | 'update' | 'delete',
-  payload: Record<string, unknown>
+// ─── Cola de sincronización ───────────────────────────────────────────
+
+// getAll devuelve los items ordenados por su clave autoincremental,
+// o sea, en el orden en que se encolaron.
+export const getSyncQueue = async (): Promise<SyncQueueItem[]> => {
+  const db = await getDB();
+  return db.getAll("syncQueue");
+};
+
+export const removeSyncItem = async (id: number): Promise<void> => {
+  const db = await getDB();
+  await db.delete("syncQueue", id);
+};
+
+export const enqueueCreate = async (
+  tempId: string,
+  data: CreateProductData,
 ): Promise<void> => {
-  const db = await getDB()
-  await db.add('syncQueue', {
-    operation,
-    payload,
-    timestamp: Date.now()
-  })
-}
+  const db = await getDB();
+  await db.add("syncQueue", {
+    operation: "create",
+    payload: { ...data, tempId },
+    timestamp: Date.now(),
+  });
+};
 
-export const getSyncQueue = async () => {
-  const db = await getDB()
-  return db.getAll('syncQueue')
-}
+// Id con el que se muestra en pantalla un producto creado sin conexión.
+// Los creates de la versión anterior no tienen tempId: les armamos uno
+// estable a partir de su clave en la cola.
+const pendingCreateId = (
+  item: Extract<SyncQueueItem, { operation: "create" }>,
+): string => item.payload.tempId ?? `${OFFLINE_PREFIX}legacy-${item.id}`;
 
-export const clearSyncQueue = async (): Promise<void> => {
-  const db = await getDB()
-  await db.clear('syncQueue')
-}
+// Busca el create pendiente de un producto creado sin conexión.
+const findPendingCreate = (items: SyncQueueItem[], tempId: string) =>
+  items.find(
+    (item) => item.operation === "create" && pendingCreateId(item) === tempId,
+  );
 
-// Producto optimista para offline
+// Si el producto todavía no existe en el servidor (id offline-...),
+// no se encola un update: se corrige el create pendiente, para que el
+// servidor nunca reciba un id que no conoce.
+export const enqueueUpdate = async (
+  id: string,
+  data: UpdateProductData,
+): Promise<void> => {
+  const db = await getDB();
+  const tx = db.transaction("syncQueue", "readwrite");
+
+  if (isOfflineId(id)) {
+    const pendingCreate = findPendingCreate(await tx.store.getAll(), id);
+    if (pendingCreate?.operation === "create") {
+      await tx.store.put({
+        ...pendingCreate,
+        payload: {
+          ...pendingCreate.payload,
+          price: data.price,
+          unitPrice: data.unitPrice ?? pendingCreate.payload.unitPrice,
+        },
+      });
+    }
+  } else {
+    await tx.store.add({
+      operation: "update",
+      payload: { ...data, id },
+      timestamp: Date.now(),
+    });
+  }
+
+  await tx.done;
+};
+
+// Mismo criterio: borrar un producto creado sin conexión es sacar su
+// create de la cola. No hay nada que avisarle al servidor.
+export const enqueueDelete = async (id: string): Promise<void> => {
+  const db = await getDB();
+  const tx = db.transaction("syncQueue", "readwrite");
+
+  if (isOfflineId(id)) {
+    const pendingCreate = findPendingCreate(await tx.store.getAll(), id);
+    if (pendingCreate?.id !== undefined) {
+      await tx.store.delete(pendingCreate.id);
+    }
+  } else {
+    await tx.store.add({
+      operation: "delete",
+      payload: { id },
+      timestamp: Date.now(),
+    });
+  }
+
+  await tx.done;
+};
+
+// ─── Productos optimistas ─────────────────────────────────────────────
+
+export const newOfflineId = (): string =>
+  `${OFFLINE_PREFIX}${crypto.randomUUID()}`;
+
 export const createOptimisticProduct = (
   data: CreateProductData,
-  businessId: string
+  businessId: string,
+  id: string,
+  timestamp: number = Date.now(),
 ): Product => {
+  const date = new Date(timestamp).toISOString();
   return {
-    id: `offline-${Date.now()}`,
+    id,
     name: data.name,
     price: data.price,
     unitPrice: data.unitPrice,
     businessId,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: date,
+    updatedAt: date,
     historyCount: 0,
+  };
+};
+
+// Aplica un cambio de precio igual que el servidor: si unitPrice viene
+// vacío, se conserva el que tenía (Prisma ignora los undefined).
+export const applyUpdate = (
+  product: Product,
+  data: UpdateProductData,
+  timestamp: number = Date.now(),
+): Product => ({
+  ...product,
+  price: data.price,
+  unitPrice: data.unitPrice ?? product.unitPrice,
+  updatedAt: new Date(timestamp).toISOString(),
+  historyCount:
+    data.price !== product.price
+      ? (product.historyCount ?? 0) + 1
+      : (product.historyCount ?? 0),
+});
+
+// Toma la lista del servidor (o de la caché) y le aplica encima lo que
+// sigue pendiente en la cola, en orden.
+export const applyPendingOperations = (
+  products: Product[],
+  queue: SyncQueueItem[],
+): Product[] => {
+  const businessId = localStorage.getItem("businessId") ?? "";
+  let result = [...products];
+
+  for (const item of queue) {
+    if (item.operation === "create") {
+      const { tempId: _tempId, ...data } = item.payload;
+      const id = pendingCreateId(item);
+      if (!result.some((p) => p.id === id)) {
+        // Al principio, igual que el servidor (createdAt desc).
+        result = [
+          createOptimisticProduct(data, businessId, id, item.timestamp),
+          ...result,
+        ];
+      }
+    }
+
+    if (item.operation === "update") {
+      const { id, ...data } = item.payload;
+      result = result.map((p) =>
+        p.id === id ? applyUpdate(p, data, item.timestamp) : p,
+      );
+    }
+
+    if (item.operation === "delete") {
+      const { id } = item.payload;
+      result = result.filter((p) => p.id !== id);
+    }
   }
-}
+
+  return result;
+};
+
+// Lo que hay que mostrar cuando no se puede hablar con el servidor.
+export const getLocalProducts = async (): Promise<Product[]> => {
+  const [cached, queue] = await Promise.all([
+    getCachedProducts(),
+    getSyncQueue(),
+  ]);
+  return applyPendingOperations(cached, queue);
+};

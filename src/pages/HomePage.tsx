@@ -24,6 +24,8 @@ export function HomePage() {
         handleEdit,
         handleDelete,
         clearError,
+        syncResult,
+        clearSyncResult,
     } = useProducts();
 
     const [query, setQuery] = useState<string>("");
@@ -75,6 +77,25 @@ export function HomePage() {
 
     const closeDetailModal = () => setSelectedId(null);
     const showToast = (message: string) => setToast(message);
+
+    // Resultado de la sincronización offline → toast.
+    useEffect(() => {
+        if (!syncResult) return;
+        const parts: string[] = [];
+        if (syncResult.synced > 0) {
+            parts.push(
+                syncResult.synced === 1
+                    ? "Se sincronizó 1 cambio"
+                    : `Se sincronizaron ${syncResult.synced} cambios`,
+            );
+        }
+        if (syncResult.failed.length > 0) {
+            const names = syncResult.failed.map((n) => `«${n}»`).join(", ");
+            parts.push(`No se pudo guardar el cambio de ${names}`);
+        }
+        setToast(parts.join(". "));
+        clearSyncResult();
+    }, [syncResult, clearSyncResult]);
 
     useEffect(() => {
         if (!toast) return;
