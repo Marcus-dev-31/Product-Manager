@@ -1,10 +1,17 @@
 import {
-  getCachedProducts,
   cacheProducts,
   updateCachedProduct,
   deleteCachedProduct,
-  enqueueOperation,
+  getSyncQueue,
+  getLocalProducts,
+  applyPendingOperations,
+  applyUpdate,
+  enqueueCreate,
+  enqueueUpdate,
+  enqueueDelete,
   createOptimisticProduct,
+  newOfflineId,
+  isOfflineId,
 } from "./offlineProductService.js";
 import { apiFetch } from "../utils/http.js";
 import { API_URL } from "../config.js";
@@ -40,83 +47,180 @@ export interface PriceHistoryEntry {
 
 const PRODUCTS_URL = `${API_URL}/api/products`;
 
-export const getProducts = async (): Promise<Product[]> => {
-  if (!navigator.onLine) {
-    return getCachedProducts();
+// ─── Errores ──────────────────────────────────────────────────────────
+
+// No se pudo hablar con el servidor: sin conexión, Wi-Fi sin internet,
+// servidor caído. La operación se puede guardar y reintentar después.
+export class NetworkError extends Error {
+  constructor() {
+    super("Sin conexión con el servidor");
+    this.name = "NetworkError";
   }
-  const res = await apiFetch(PRODUCTS_URL);
-  if (!res.ok) throw new Error("Error al obtener productos");
-  const products = await res.json();
-  await cacheProducts(products);
-  return products;
+}
+
+// El servidor respondió, pero con un error. status dice cuál.
+export class HttpError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
+const request = async (
+  url: string,
+  fallbackMessage: string,
+  options?: RequestInit,
+): Promise<Response> => {
+  // Atajo: si el navegador ya sabe que no hay red, ni lo intentamos.
+  if (!navigator.onLine) throw new NetworkError();
+
+  let res: Response;
+  try {
+    res = await apiFetch(url, options);
+  } catch {
+    // fetch solo tira cuando no llega a obtener respuesta.
+    throw new NetworkError();
+  }
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new HttpError(res.status, body?.error ?? fallbackMessage);
+  }
+
+  return res;
+};
+
+const sendJson = (method: "POST" | "PUT", data: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(data),
+});
+
+// ─── API: siempre va a la red, nunca encola ───────────────────────────
+//
+// La usa syncService. Si la sync usara las funciones de abajo, un corte
+// a mitad de camino volvería a encolar lo que se está sincronizando.
+
+export const productApi = {
+  getAll: async (): Promise<Product[]> => {
+    const res = await request(PRODUCTS_URL, "Error al obtener productos");
+    return res.json();
+  },
+
+  create: async (data: CreateProductData): Promise<Product> => {
+    const res = await request(
+      PRODUCTS_URL,
+      "Error al crear producto",
+      sendJson("POST", data),
+    );
+    const created = await res.json();
+    return { ...created, historyCount: 0 };
+  },
+
+  update: async (id: string, data: UpdateProductData): Promise<Product> => {
+    const res = await request(
+      `${PRODUCTS_URL}/${id}`,
+      "Error al actualizar producto",
+      sendJson("PUT", data),
+    );
+    return res.json();
+  },
+
+  remove: async (id: string): Promise<void> => {
+    await request(`${PRODUCTS_URL}/${id}`, "Error al eliminar producto", {
+      method: "DELETE",
+    });
+  },
+
+  getHistory: async (id: string): Promise<PriceHistoryEntry[]> => {
+    const res = await request(
+      `${PRODUCTS_URL}/${id}/history`,
+      "Error al obtener el historial",
+    );
+    return res.json();
+  },
+};
+
+// ─── Funciones que usa la app ─────────────────────────────────────────
+//
+// Intentan el servidor. Si falla la RED, trabajan con la caché y la
+// cola. Si el servidor responde con un error, ese error sube tal cual:
+// encolarlo no sirve, porque va a volver a fallar.
+
+export const getProducts = async (): Promise<Product[]> => {
+  try {
+    const products = await productApi.getAll();
+    await cacheProducts(products);
+    // Si quedó algo sin sincronizar, que no desaparezca de la pantalla.
+    return applyPendingOperations(products, await getSyncQueue());
+  } catch (error) {
+    if (error instanceof NetworkError) return getLocalProducts();
+    throw error;
+  }
 };
 
 export const createProduct = async (
   data: CreateProductData,
 ): Promise<Product> => {
-  if (!navigator.onLine) {
+  try {
+    const created = await productApi.create(data);
+    await updateCachedProduct(created);
+    return created;
+  } catch (error) {
+    if (!(error instanceof NetworkError)) throw error;
+    const tempId = newOfflineId();
+    await enqueueCreate(tempId, data);
     const businessId = localStorage.getItem("businessId") ?? "";
-    const optimistic = createOptimisticProduct(data, businessId);
-    await updateCachedProduct(optimistic);
-    await enqueueOperation("create", { ...data });
-    return optimistic;
+    return createOptimisticProduct(data, businessId, tempId);
   }
-  const res = await apiFetch(PRODUCTS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Error al crear producto");
-  const created = await res.json();
-  return { ...created, historyCount: 0 };
+};
+
+const updateOffline = async (
+  id: string,
+  data: UpdateProductData,
+): Promise<Product> => {
+  const existing = (await getLocalProducts()).find((p) => p.id === id);
+  if (!existing) throw new Error("Producto no encontrado en caché");
+  await enqueueUpdate(id, data);
+  return applyUpdate(existing, data);
 };
 
 export const updateProduct = async (
   id: string,
   data: UpdateProductData,
 ): Promise<Product> => {
-  if (!navigator.onLine) {
-    const cached = await getCachedProducts();
-    const existing = cached.find((p) => p.id === id);
-    if (!existing) throw new Error("Producto no encontrado en caché");
-    const updated: Product = {
-      ...existing,
-      ...data,
-      updatedAt: new Date().toISOString(),
-      historyCount:
-        data.price !== existing.price
-          ? (existing.historyCount ?? 0) + 1
-          : (existing.historyCount ?? 0),
-    };
+  // Todavía no existe en el servidor: se corrige su create pendiente.
+  if (isOfflineId(id)) return updateOffline(id, data);
+
+  try {
+    const updated = await productApi.update(id, data);
     await updateCachedProduct(updated);
-    await enqueueOperation("update", { id, ...data });
     return updated;
+  } catch (error) {
+    if (error instanceof NetworkError) return updateOffline(id, data);
+    throw error;
   }
-  const res = await apiFetch(`${PRODUCTS_URL}/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Error al actualizar producto");
-  return res.json();
 };
 
 export const deleteProduct = async (id: string): Promise<void> => {
-  if (!navigator.onLine) {
+  if (isOfflineId(id)) return enqueueDelete(id);
+
+  try {
+    await productApi.remove(id);
     await deleteCachedProduct(id);
-    await enqueueOperation("delete", { id });
-    return;
+  } catch (error) {
+    if (error instanceof NetworkError) return enqueueDelete(id);
+    throw error;
   }
-  const res = await apiFetch(`${PRODUCTS_URL}/${id}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Error al eliminar producto");
 };
 
 export const getProductHistory = async (
   id: string,
 ): Promise<PriceHistoryEntry[]> => {
-  const res = await apiFetch(`${PRODUCTS_URL}/${id}/history`);
-  if (!res.ok) throw new Error("Error al obtener el historial");
-  return res.json();
+  // Un producto que el servidor todavía no conoce no tiene historial.
+  if (isOfflineId(id)) return [];
+  return productApi.getHistory(id);
 };
