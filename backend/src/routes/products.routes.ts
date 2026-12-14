@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { authenticate, verifyCsrf } from "../middleware/auth.middleware.js";
+import {
+  authenticate,
+  verifyCsrf,
+  requireRole,
+} from "../middleware/auth.middleware.js";
 import {
   getProducts,
   createProduct,
@@ -13,10 +17,13 @@ const router = Router();
 router.use(authenticate);
 router.use(verifyCsrf);
 
+// Ver: los tres roles. Modificar: solo ADMIN y EDITOR.
+const canEdit = requireRole("ADMIN", "EDITOR");
+
 router.get("/", getProducts);
-router.post("/", createProduct);
-router.put("/:id", updateProduct);
-router.delete("/:id", deleteProduct);
+router.post("/", canEdit, createProduct);
+router.put("/:id", canEdit, updateProduct);
+router.delete("/:id", canEdit, deleteProduct);
 router.get("/:id/history", getProductHistory);
 
 export default router;

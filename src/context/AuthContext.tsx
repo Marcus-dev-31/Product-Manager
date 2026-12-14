@@ -7,9 +7,15 @@ import {
 } from "react";
 import { API_URL } from "../config.js";
 
+// Los mismos valores que el enum Role del backend.
+export type Role = "ADMIN" | "EDITOR" | "VIEWER";
+
 interface AuthState {
   isAuthenticated: boolean;
-  role: string | null;
+  role: Role | null;
+  // Derivados del rol, para no repetir la comparación en cada pantalla.
+  isAdmin: boolean; // Equipo y Configuración
+  canEdit: boolean; // crear, editar, borrar e importar productos
   businessName: string | null;
   businessId: string | null;
   loading: boolean;
@@ -20,7 +26,7 @@ const AuthContext = createContext<AuthState | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
   const [businessName, setBusinessName] = useState<string | null>(null);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,11 +59,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
   }, []);
 
+  const isAdmin = role === "ADMIN";
+  const canEdit = role === "ADMIN" || role === "EDITOR";
+
   return (
     <AuthContext.Provider
       value={{
         isAuthenticated,
         role,
+        isAdmin,
+        canEdit,
         businessName,
         businessId,
         loading,

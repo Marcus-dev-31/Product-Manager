@@ -8,11 +8,13 @@ import {
   ProductRow,
 } from "../utils/excel.js";
 import { createProduct, getProducts } from "../services/productService.js";
+import { useAuth } from "../context/AuthContext.js";
 import layout from "./SubPage.module.css";
 import styles from "./ImportExportPage.module.css";
 
 export function ImportExportPage() {
   const navigate = useNavigate();
+  const { canEdit } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{
@@ -116,42 +118,45 @@ export function ImportExportPage() {
         </div>
       </div>
 
-      <div className={styles.section}>
-        <p className={styles.title}>Importar productos</p>
-        <p className={styles.hint}>
-          El archivo debe tener las columnas: <strong>nombre</strong>,{" "}
-          <strong>precio</strong> y opcionalmente{" "}
-          <strong>precioUnitario</strong>
-        </p>
-        <button
-          className={`${styles.btn} ${styles.btnPrimary}`}
-          onClick={() => fileInputRef.current?.click()}
-          disabled={importing}
-        >
-          <Upload size={18} />
-          <span>{importing ? "Importando..." : "Seleccionar archivo"}</span>
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".xlsx,.csv"
-          onChange={handleImport}
-          style={{ display: "none" }}
-        />
-        {error && <p className={layout.error}>{error}</p>}
-        {importResult && (
-          <div className={styles.result}>
-            <p className={styles.resultSuccess}>
-              ✓ {importResult.success} productos importados
-            </p>
-            {importResult.errors > 0 && (
-              <p className={styles.resultError}>
-                ✗ {importResult.errors} filas con error
+      {/* Importar es crear productos: el VIEWER solo puede exportar */}
+      {canEdit && (
+        <div className={styles.section}>
+          <p className={styles.title}>Importar productos</p>
+          <p className={styles.hint}>
+            El archivo debe tener las columnas: <strong>nombre</strong>,{" "}
+            <strong>precio</strong> y opcionalmente{" "}
+            <strong>precioUnitario</strong>
+          </p>
+          <button
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importing}
+          >
+            <Upload size={18} />
+            <span>{importing ? "Importando..." : "Seleccionar archivo"}</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.csv"
+            onChange={handleImport}
+            style={{ display: "none" }}
+          />
+          {error && <p className={layout.error}>{error}</p>}
+          {importResult && (
+            <div className={styles.result}>
+              <p className={styles.resultSuccess}>
+                ✓ {importResult.success} productos importados
               </p>
-            )}
-          </div>
-        )}
-      </div>
+              {importResult.errors > 0 && (
+                <p className={styles.resultError}>
+                  ✗ {importResult.errors} filas con error
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
