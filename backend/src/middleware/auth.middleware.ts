@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
+import { prisma } from "../lib/prisma.js";
 
 // Los mismos valores que el enum Role de schema.prisma.
 export type Role = "ADMIN" | "EDITOR" | "VIEWER";
@@ -12,11 +13,24 @@ export interface AuthRequest extends Request {
   };
 }
 
-export function authenticate(
+// Lo que guardamos adentro del JWT al iniciar sesión.
+interface TokenPayload {
+  userId: string;
+  businessId: string;
+  role: Role;
+}
+
+// Verifica la sesión y carga req.user.
+//
+// El token solo se usa para saber QUIÉN es el usuario (userId). El rol y
+// el negocio se leen de la base en cada petición, porque los del token
+// pueden estar viejos: el token dura 7 días y en ese tiempo al usuario
+// le pueden cambiar el rol o lo pueden eliminar del equipo.
+export async function authenticate(
   req: AuthRequest,
   res: Response,
   next: NextFunction,
-) {
+): Promise<void> {
   const token = req.cookies?.token;
 
   if (!token) {
@@ -24,17 +38,44 @@ export function authenticate(
     return;
   }
 
+  // 1. ¿El token es auténtico y no venció?
+  let payload: TokenPayload;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
-      userId: string;
-      businessId: string;
-      role: Role;
-    };
-    req.user = decoded;
-    next();
+    payload = jwt.verify(
+      token,
+      process.env.JWT_SECRET as string,
+    ) as TokenPayload;
   } catch {
     res.status(401).json({ error: "Token inválido o expirado" });
+    return;
   }
+
+  // 2. ¿El usuario sigue existiendo? ¿Qué rol tiene HOY?
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, businessId: true, role: true },
+    });
+
+    if (!user) {
+      res.status(401).json({ error: "Tu cuenta ya no tiene acceso" });
+      return;
+    }
+
+    req.user = {
+      userId: user.id,
+      businessId: user.businessId,
+      role: user.role,
+    };
+  } catch (error) {
+    console.error("Error verificando la sesión:", error);
+    res.status(500).json({ error: "Error del servidor" });
+    return;
+  }
+
+  // Fuera del try: si un controller de más adelante falla, ese error no
+  // tiene que confundirse con un error al verificar la sesión.
+  next();
 }
 
 // Deja pasar solo a los roles indicados. Va siempre después de
