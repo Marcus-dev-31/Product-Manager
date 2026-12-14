@@ -13,6 +13,8 @@ interface ProductDetailModalProps {
   product: Product;
   onDelete: (id: string) => void;
   onEdit: (newPrice: string, newUnitPrice: string) => void;
+  // false para el VIEWER: ve el producto y su historial, sin botones.
+  canEdit: boolean;
 }
 
 export const ProductDetailModal = ({
@@ -20,6 +22,7 @@ export const ProductDetailModal = ({
   product,
   onDelete,
   onEdit,
+  canEdit,
 }: ProductDetailModalProps) => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [newPrice, setNewPrice] = useState<string>("");
@@ -134,36 +137,38 @@ export const ProductDetailModal = ({
         <div className={styles.deleteWarning}>¿Eliminar este producto?</div>
       )}
 
-      <div className={styles.footer}>
-        {isEditing ? (
-          <>
-            <Button variant="confirm" onClick={handleConfirmEdit}>
-              <Pencil size={15} /> Guardar
-            </Button>
-            <Button variant="cancel" onClick={handleCancelEdit}>
-              Cancelar
-            </Button>
-          </>
-        ) : isDelete ? (
-          <>
-            <Button variant="confirm" onClick={() => onDelete(product.id)}>
-              Sí, eliminar
-            </Button>
-            <Button variant="cancel" onClick={() => setIsDelete(false)}>
-              No
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button variant="cancel" onClick={() => setIsDelete(true)}>
-              <Trash2 size={15} /> Eliminar
-            </Button>
-            <Button variant="confirm" onClick={() => setIsEditing(true)}>
-              <Pencil size={15} /> Editar precio
-            </Button>
-          </>
-        )}
-      </div>
+      {canEdit && (
+        <div className={styles.footer}>
+          {isEditing ? (
+            <>
+              <Button variant="confirm" onClick={handleConfirmEdit}>
+                <Pencil size={15} /> Guardar
+              </Button>
+              <Button variant="cancel" onClick={handleCancelEdit}>
+                Cancelar
+              </Button>
+            </>
+          ) : isDelete ? (
+            <>
+              <Button variant="confirm" onClick={() => onDelete(product.id)}>
+                Sí, eliminar
+              </Button>
+              <Button variant="cancel" onClick={() => setIsDelete(false)}>
+                No
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="cancel" onClick={() => setIsDelete(true)}>
+                <Trash2 size={15} /> Eliminar
+              </Button>
+              <Button variant="confirm" onClick={() => setIsEditing(true)}>
+                <Pencil size={15} /> Editar precio
+              </Button>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 };

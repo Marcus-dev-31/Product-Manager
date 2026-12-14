@@ -12,6 +12,7 @@ import { RecentProducts } from "../components/RecentProducts.js";
 import { Toast } from "../components/Toast.js";
 import { BottomBar } from "../components/BottomBar.js";
 import { HamburgerMenu } from "../components/HamburgerMenu.js";
+import { useAuth } from "../context/AuthContext.js";
 import styles from "./HomePage.module.css";
 
 export function HomePage() {
@@ -27,6 +28,7 @@ export function HomePage() {
         syncResult,
         clearSyncResult,
     } = useProducts();
+    const { canEdit } = useAuth();
 
     const [query, setQuery] = useState<string>("");
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
@@ -156,7 +158,9 @@ export function HomePage() {
 
                 {!query && products.length === 0 && !loading && (
                     <p className={styles.hint}>
-                        No tenés productos aún. ¡Agregá el primero!
+                        {canEdit
+                            ? "No tenés productos aún. ¡Agregá el primero!"
+                            : "Todavía no hay productos cargados."}
                     </p>
                 )}
 
@@ -177,7 +181,7 @@ export function HomePage() {
                 )}
             </main>
 
-            <BottomBar onAdd={handleAdd} />
+            {canEdit && <BottomBar onAdd={handleAdd} />}
 
             {isAddOpen && (
                 <Modal onClose={closeModal}>
@@ -197,6 +201,7 @@ export function HomePage() {
                         <ProductDetailModal
                             onClose={requestClose}
                             onEdit={handleEditProduct}
+                            canEdit={canEdit}
                             product={selectedProduct}
                             onDelete={handleDeleteProduct}
                         />

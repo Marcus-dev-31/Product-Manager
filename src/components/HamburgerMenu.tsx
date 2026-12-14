@@ -10,12 +10,14 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { API_URL } from "../config.js";
+import { useAuth } from "../context/AuthContext.js";
 import styles from "./HamburgerMenu.module.css";
 
 export function HamburgerMenu() {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   const handleLogout = async () => {
     try {
@@ -83,14 +85,19 @@ export function HamburgerMenu() {
           </button>
 
           <nav className={styles.nav}>
-            <button className={styles.item} onClick={handleTeam}>
-              <Users size={20} />
-              <span>Equipo</span>
-            </button>
-            <button className={styles.item} onClick={handleSettings}>
-              <Settings size={20} />
-              <span>Configuración</span>
-            </button>
+            {/* Equipo y Configuración son solo para el ADMIN */}
+            {isAdmin && (
+              <>
+                <button className={styles.item} onClick={handleTeam}>
+                  <Users size={20} />
+                  <span>Equipo</span>
+                </button>
+                <button className={styles.item} onClick={handleSettings}>
+                  <Settings size={20} />
+                  <span>Configuración</span>
+                </button>
+              </>
+            )}
             <button
               className={`${styles.item} ${styles.itemDanger}`}
               onClick={handleLogout}

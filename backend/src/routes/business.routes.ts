@@ -2,7 +2,7 @@ import { Router } from "express";
 import { updateBusiness } from "../controllers/business.controller.js";
 import {
   authenticate,
-  requireAdmin,
+  requireRole,
   verifyCsrf,
 } from "../middleware/auth.middleware.js";
 
@@ -12,6 +12,6 @@ businessRouter.patch(
   "/",
   authenticate,
   verifyCsrf,
-  requireAdmin,
+  requireRole("ADMIN"),
   updateBusiness,
 );

@@ -7,19 +7,16 @@ import {
 } from "../controllers/team.controller.js";
 import {
   authenticate,
-  requireAdmin,
+  requireRole,
   verifyCsrf,
 } from "../middleware/auth.middleware.js";
 
 export const teamRouter = Router();
 
-teamRouter.get("/", authenticate, requireAdmin, getTeam);
-teamRouter.get("/invite-code", authenticate, requireAdmin, getInviteCode);
-teamRouter.patch(
-  "/:id/role",
-  authenticate,
-  verifyCsrf,
-  requireAdmin,
-  updateRole,
-);
-teamRouter.delete("/:id", authenticate, verifyCsrf, requireAdmin, removeUser);
+// Todo lo de Equipo es solo para el ADMIN.
+const adminOnly = requireRole("ADMIN");
+
+teamRouter.get("/", authenticate, adminOnly, getTeam);
+teamRouter.get("/invite-code", authenticate, adminOnly, getInviteCode);
+teamRouter.patch("/:id/role", authenticate, verifyCsrf, adminOnly, updateRole);
+teamRouter.delete("/:id", authenticate, verifyCsrf, adminOnly, removeUser);
