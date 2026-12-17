@@ -36,6 +36,9 @@ model User {
   businessId    String
   tokens        Token[]
   createdAt     DateTime @default(now())
+
+  // La lista de Equipo busca los usuarios de un negocio.
+  @@index([businessId])
 }
 
 model Product {
@@ -48,6 +51,9 @@ model Product {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   priceHistories PriceHistory[]
+
+  // La lista de productos: los de un negocio, ordenados por fecha.
+  @@index([businessId, createdAt])
 }
 
 model PriceHistory {
@@ -56,6 +62,9 @@ model PriceHistory {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId String
   createdAt DateTime @default(now())
+
+  // El historial de un producto, ordenado por fecha.
+  @@index([productId, createdAt])
 }
 
 model Token {
@@ -64,7 +73,11 @@ model Token {
   type      TokenType
   expiresAt DateTime
   usedAt    DateTime?
-  user      User      @relation(fields: [userId], references: [id])
+  // Cascade: si se borra el usuario, se borran sus tokens pendientes.
+  // Sin esto, Postgres no deja borrar un usuario que tenga alguno.
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
