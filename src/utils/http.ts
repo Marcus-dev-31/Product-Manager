@@ -22,6 +22,9 @@ export async function apiFetch(
     credentials: "include",
   });
 
+  // Sesión vencida o inválida. Acá NO se borra IndexedDB: muchas veces es
+  // el mismo usuario con el token vencido y con cambios sin sincronizar.
+  // Si después entra otro negocio, AuthContext (claimOfflineData) limpia.
   if (res.status === 401) {
     localStorage.removeItem("businessName");
     localStorage.removeItem("role");

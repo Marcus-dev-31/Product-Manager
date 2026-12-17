@@ -66,3 +66,26 @@
 .itemDanger {
   color: #e53e3e;
 }
+
+/* Paso de confirmación al cerrar sesión con cambios sin sincronizar */
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  animation: global(fadeIn) var(--duration-normal) var(--ease-out);
+}
+
+.confirmText {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.confirmActions {
+  display: flex;
+  gap: 8px;
+}
