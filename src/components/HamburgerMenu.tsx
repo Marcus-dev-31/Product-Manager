@@ -11,6 +11,12 @@ import {
 } from "lucide-react";
 import { API_URL } from "../config.js";
 import { useAuth } from "../context/AuthContext.js";
+import { syncWithServer } from "../services/syncService.js";
+import {
+  getSyncQueue,
+  releaseOfflineData,
+} from "../services/offlineProductService.js";
+import { Button } from "./Button.js";
 import styles from "./HamburgerMenu.module.css";
 
 export function HamburgerMenu() {
@@ -18,8 +24,14 @@ export function HamburgerMenu() {
   const [closing, setClosing] = useState(false);
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  // Cambios sin sincronizar al intentar cerrar sesión. Si es mayor a 0,
+  // en vez del botón se muestra el paso de confirmación.
+  const [pendingCount, setPendingCount] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleLogout = async () => {
+  // Cierra la sesión de verdad: servidor, IndexedDB y localStorage.
+  const logout = async () => {
+    setLoggingOut(true);
     try {
       await fetch(`${API_URL}/api/auth/logout`, {
         method: "POST",
@@ -28,10 +40,30 @@ export function HamburgerMenu() {
     } catch {
       // si falla el request igual lo deslogueo en el frontend
     }
+    // Que el próximo que entre en este celular no vea estos datos.
+    await releaseOfflineData().catch((err) =>
+      console.error("Error borrando los datos offline:", err),
+    );
     localStorage.removeItem("businessName");
     localStorage.removeItem("role");
     localStorage.removeItem("businessId");
     window.location.href = "/login";
+  };
+
+  // Lo que pasa al tocar "Cerrar sesión".
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    // 1. Si hay conexión, se manda lo pendiente antes de borrar nada.
+    await syncWithServer().catch(() => { });
+    // 2. ¿Quedó algo sin mandar? (por ejemplo, porque no hay internet)
+    const pending = (await getSyncQueue()).length;
+    if (pending > 0) {
+      setPendingCount(pending);
+      setLoggingOut(false);
+      return;
+    }
+    // 3. Todo sincronizado: se cierra directo, como antes.
+    await logout();
   };
 
   const handleSettings = () => {
@@ -98,13 +130,35 @@ export function HamburgerMenu() {
                 </button>
               </>
             )}
-            <button
-              className={`${styles.item} ${styles.itemDanger}`}
-              onClick={handleLogout}
-            >
-              <LogOut size={20} />
-              <span>Cerrar sesión</span>
-            </button>
+            {pendingCount > 0 ? (
+              <div className={styles.confirmBox}>
+                <p className={styles.confirmText}>
+                  {pendingCount === 1
+                    ? "Tenés 1 cambio sin sincronizar."
+                    : `Tenés ${pendingCount} cambios sin sincronizar.`}{" "}
+                  Si cerrás sesión se pierden.
+                </p>
+                <div className={styles.confirmActions}>
+                  <Button variant="confirm" onClick={logout}>
+                    {loggingOut ? "Cerrando..." : "Cerrar igual"}
+                  </Button>
+                  <Button variant="cancel" onClick={() => setPendingCount(0)}>
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <button
+                className={`${styles.item} ${styles.itemDanger}`}
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                <LogOut size={20} />
+                <span>
+                  {loggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
+                </span>
+              </button>
+            )}
             <button className={styles.item} onClick={handleImportExport}>
               <ArrowLeftRight size={20} />
               <span>Importar / Exportar</span>

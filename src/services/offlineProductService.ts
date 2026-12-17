@@ -215,6 +215,58 @@ export const applyPendingOperations = (
   return result;
 };
 
+// ─── De qué negocio son los datos offline ─────────────────────────────
+//
+// IndexedDB no sabe de sesiones: si en el mismo celular entra alguien de
+// otro negocio, vería la caché y mandaría la cola del anterior. Por eso
+// guardamos el businessId del negocio dueño de los datos y lo comparamos
+// en cada inicio de sesión.
+//
+// La marca es el NEGOCIO y no la persona: dos usuarios del mismo negocio
+// pueden compartir el celular sin perder nada.
+
+const OWNER_KEY = "offlineOwner";
+
+// Borra la caché y la cola. La marca de dueño la borra quien llama.
+export const clearOfflineData = async (): Promise<void> => {
+  const db = await getDB();
+  const tx = db.transaction(["products", "syncQueue"], "readwrite");
+  await Promise.all([
+    tx.objectStore("products").clear(),
+    tx.objectStore("syncQueue").clear(),
+  ]);
+  await tx.done;
+};
+
+// Se llama cada vez que se confirma una sesión (AuthContext).
+export const claimOfflineData = async (businessId: string): Promise<void> => {
+  const owner = localStorage.getItem(OWNER_KEY);
+
+  // Los datos son de otro negocio: se borran antes de mostrar nada.
+  // Si no hay marca (celulares que ya usaban la app antes de este
+  // cambio), los datos se adoptan: lo más probable es que sean de quien
+  // está entrando, y así no se pierde una cola pendiente.
+  if (owner !== null && owner !== businessId) {
+    await clearOfflineData();
+  }
+
+  localStorage.setItem(OWNER_KEY, businessId);
+};
+
+// Al cerrar sesión: datos y marca afuera.
+export const releaseOfflineData = async (): Promise<void> => {
+  await clearOfflineData();
+  localStorage.removeItem(OWNER_KEY);
+};
+
+// ¿Los datos offline son del negocio con el que hay sesión ahora?
+// La sync lo consulta antes de mandar la cola.
+export const offlineDataBelongsToCurrentSession = (): boolean => {
+  const current = localStorage.getItem("businessId");
+  const owner = localStorage.getItem(OWNER_KEY);
+  return current !== null && (owner === null || owner === current);
+};
+
 // Lo que hay que mostrar cuando no se puede hablar con el servidor.
 export const getLocalProducts = async (): Promise<Product[]> => {
   const [cached, queue] = await Promise.all([

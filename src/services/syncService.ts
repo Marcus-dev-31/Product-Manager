@@ -5,6 +5,7 @@ import {
   getCachedProducts,
   updateCachedProduct,
   deleteCachedProduct,
+  offlineDataBelongsToCurrentSession,
 } from "./offlineProductService.js";
 import { productApi, NetworkError, HttpError } from "./productService.js";
 
@@ -89,6 +90,12 @@ const productName = (
 
 const runSync = async (): Promise<SyncResult> => {
   const result: SyncResult = { synced: 0, failed: [] };
+
+  // Sin sesión, o con la sesión de otro negocio, la cola no se manda:
+  // se crearía en el negocio equivocado. AuthContext la limpia o la
+  // adopta al confirmar la sesión.
+  if (!offlineDataBelongsToCurrentSession()) return result;
+
   const queue = await getSyncQueue();
   if (queue.length === 0) return result;
 

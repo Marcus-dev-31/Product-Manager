@@ -6,6 +6,7 @@ import {
   ReactNode,
 } from "react";
 import { API_URL } from "../config.js";
+import { claimOfflineData } from "../services/offlineProductService.js";
 
 // Los mismos valores que el enum Role del backend.
 export type Role = "ADMIN" | "EDITOR" | "VIEWER";
@@ -38,6 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       if (res.ok) {
         const data = await res.json();
+        // Antes de marcar la sesión como válida (y que se muestre la
+        // lista), nos aseguramos de que los datos offline sean de este
+        // negocio. Si falla IndexedDB, la sesión sigue igual.
+        await claimOfflineData(data.businessId).catch((err) =>
+          console.error("Error revisando los datos offline:", err),
+        );
         setIsAuthenticated(true);
         setRole(data.role);
         setBusinessName(data.businessName);
