@@ -55,8 +55,7 @@ export const parseImportFile = (file: File): Promise<ProductRow[]> => {
     reader.onload = (e) => {
       try {
         const data = e.target?.result;
-        const wb = XLSX.read(data, { type: "array" });   // antes: type: "binary"
-
+        const wb = XLSX.read(data, { type: "array" });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json<ProductRow>(ws);
 
@@ -69,6 +68,6 @@ export const parseImportFile = (file: File): Promise<ProductRow[]> => {
       }
     };
     reader.onerror = () => reject(new Error("Error al leer el archivo"));
-    reader.readAsArrayBuffer(file);                  // antes: readAsBinaryString
+    reader.readAsArrayBuffer(file);
   });
 };

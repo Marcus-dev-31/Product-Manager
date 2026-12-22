@@ -119,7 +119,7 @@ export const ProductDetailModal = ({
             />
           </>
         ) : (
-          <>
+          <div className={styles.editFields}>
             <div className="form-group">
               <label>Precio</label>
               <div className="input-prefix">
@@ -152,7 +152,7 @@ export const ProductDetailModal = ({
                 />
               </div>
             </div>
-          </>
+          </div>
         )}
       </div>
 
