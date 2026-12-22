@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { TrendingUp } from "lucide-react";
-import { useProducts } from "../hooks/useProducts.js";
+import { useProducts, type ActionResult } from "../hooks/useProducts.js";
 import type { Product } from "../services/productService.js";
 import { formatARS } from "../utils/format.js";
 import { Modal } from "../components/Modal.js";
@@ -20,11 +20,9 @@ export function HomePage() {
         products,
         loading,
         error,
-        duplicateError,
         addProduct,
         handleEdit,
         handleDelete,
-        clearError,
         syncResult,
         clearSyncResult,
     } = useProducts();
@@ -48,34 +46,42 @@ export function HomePage() {
 
     const handleAdd = () => setIsAddOpen(true);
 
+    // Cada handler devuelve el resultado al modal: si salió mal, el modal
+    // muestra el mensaje y queda abierto para corregir. El toast de éxito
+    // aparece solo cuando de verdad salió bien.
     const handleAddProduct = async (
         name: string,
         price: string,
         unitPrice: string,
-    ) => {
-        const success = await addProduct(name, price, unitPrice);
-        if (success) {
+    ): Promise<ActionResult> => {
+        const result = await addProduct(name, price, unitPrice);
+        if (result.ok) {
             closeModal();
             showToast("Producto agregado");
         }
+        return result;
     };
 
-    const handleEditProduct = async (newPrice: string, newUnitPrice: string) => {
-        if (!selectedProduct) return;
-        await handleEdit(selectedProduct.id, newPrice, newUnitPrice);
-        showToast("Precio actualizado");
+    const handleEditProduct = async (
+        newPrice: string,
+        newUnitPrice: string,
+    ): Promise<ActionResult> => {
+        if (!selectedProduct) return { ok: false, message: "Producto no encontrado" };
+        const result = await handleEdit(selectedProduct.id, newPrice, newUnitPrice);
+        if (result.ok) showToast("Precio actualizado");
+        return result;
     };
 
-    const handleDeleteProduct = async (id: string) => {
-        await handleDelete(id);
-        closeDetailModal();
-        showToast("Producto eliminado");
+    const handleDeleteProduct = async (id: string): Promise<ActionResult> => {
+        const result = await handleDelete(id);
+        if (result.ok) {
+            closeDetailModal();
+            showToast("Producto eliminado");
+        }
+        return result;
     };
 
-    const closeModal = () => {
-        setIsAddOpen(false);
-        clearError();
-    };
+    const closeModal = () => setIsAddOpen(false);
 
     const closeDetailModal = () => setSelectedId(null);
     const showToast = (message: string) => setToast(message);
@@ -189,7 +195,6 @@ export function HomePage() {
                         <AddProductModal
                             onClose={requestClose}
                             onAdd={handleAddProduct}
-                            duplicateError={duplicateError}
                         />
                     )}
                 </Modal>

@@ -7,11 +7,31 @@ import {
     type SyncResult,
 } from "../services/syncService.js";
 
+// Resultado de agregar, editar o eliminar. La pantalla lo usa para
+// decidir si muestra el toast de éxito o el mensaje de error.
+export type ActionResult = { ok: true } | { ok: false; message: string };
+
+const OK: ActionResult = { ok: true };
+const fail = (message: string): ActionResult => ({ ok: false, message });
+
+// Convierte lo que se escribió en un input de precio.
+// "" → null (campo vacío). Cualquier otra cosa → número (o NaN si no lo es).
+const parsePrice = (value: string): number | null => {
+    const clean = value.trim();
+    return clean === "" ? null : Number(clean);
+};
+
+// Un precio válido es un número finito mayor a cero.
+// El "value is number" le avisa a TypeScript que, si da true, ya no es null.
+const isValidPrice = (value: number | null): value is number =>
+    value !== null && Number.isFinite(value) && value > 0;
+
 export const useProducts = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    // Solo para el error al CARGAR la lista. Los errores de agregar,
+    // editar o eliminar vuelven como ActionResult y se muestran en el modal.
     const [error, setError] = useState<string | null>(null);
-    const [duplicateError, setDuplicateError] = useState<string>("");
     const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
 
     const loadProducts = useCallback(async () => {
@@ -46,60 +66,85 @@ export const useProducts = () => {
     const addProduct = async (
         name: string,
         price: string,
-        unitPrice?: string,
-    ): Promise<boolean> => {
+        unitPrice: string,
+    ): Promise<ActionResult> => {
         const clean = name.trim();
-        if (!clean) return false;
-        if (!price || Number(price) <= 0) return false;
+        if (!clean) return fail("Ingresá el nombre del producto");
 
-        const exist = products.some(
+        const parsedPrice = parsePrice(price);
+        if (!isValidPrice(parsedPrice)) {
+            return fail("Ingresá un precio mayor a cero");
+        }
+
+        const parsedUnit = parsePrice(unitPrice);
+        if (parsedUnit !== null && !isValidPrice(parsedUnit)) {
+            return fail("El precio unitario debe ser mayor a cero");
+        }
+
+        const exists = products.some(
             (p) => p.name.toLowerCase() === clean.toLowerCase(),
         );
-        if (exist) {
-            setDuplicateError("Éste producto ya existe");
-            return false;
-        }
+        if (exists) return fail("Este producto ya existe");
 
         try {
             const newProduct = await productService.createProduct({
                 name: clean,
-                price: Number(price),
-                unitPrice: unitPrice ? Number(unitPrice) : undefined,
+                price: parsedPrice,
+                unitPrice: parsedUnit ?? undefined,
             });
             setProducts((prev) => [...prev, newProduct]);
-            return true;
-        } catch {
-            setError("Error al crear el producto");
-            return false;
+            return OK;
+        } catch (err) {
+            return fail(
+                productService.errorMessage(err, "No se pudo agregar el producto"),
+            );
         }
     };
 
+    // newUnitPrice vacío = el producto queda sin precio unitario.
+    // Funciona porque el modal arranca con los valores actuales cargados:
+    // si el campo está vacío, es porque el usuario lo borró.
     const handleEdit = async (
         id: string,
         newPrice: string,
-        newUnitPrice?: string,
-    ): Promise<void> => {
+        newUnitPrice: string,
+    ): Promise<ActionResult> => {
+        const parsedPrice = parsePrice(newPrice);
+        if (!isValidPrice(parsedPrice)) {
+            return fail("Ingresá un precio mayor a cero");
+        }
+
+        const parsedUnit = parsePrice(newUnitPrice);
+        if (parsedUnit !== null && !isValidPrice(parsedUnit)) {
+            return fail("El precio unitario debe ser mayor a cero");
+        }
+
         try {
             const updated = await productService.updateProduct(id, {
-                price: Number(newPrice),
-                unitPrice: newUnitPrice ? Number(newUnitPrice) : undefined,
+                price: parsedPrice,
+                unitPrice: parsedUnit, // null = sacarlo
             });
             setProducts((prev) => prev.map((p) => (p.id === id ? updated : p)));
-        } catch {
-            setError("Error al actualizar el producto");
+            return OK;
+        } catch (err) {
+            return fail(
+                productService.errorMessage(err, "No se pudo actualizar el precio"),
+            );
         }
     };
 
-    const handleDelete = async (id: string): Promise<void> => {
+    const handleDelete = async (id: string): Promise<ActionResult> => {
         try {
             await productService.deleteProduct(id);
             setProducts((prev) => prev.filter((p) => p.id !== id));
-        } catch {
-            setError("Error al eliminar el producto");
+            return OK;
+        } catch (err) {
+            return fail(
+                productService.errorMessage(err, "No se pudo eliminar el producto"),
+            );
         }
     };
 
-    const clearError = () => setDuplicateError("");
     // useCallback: HomePage lo usa como dependencia de un useEffect.
     const clearSyncResult = useCallback(() => setSyncResult(null), []);
 
@@ -107,12 +152,10 @@ export const useProducts = () => {
         products,
         loading,
         error,
-        duplicateError,
         syncResult,
         addProduct,
         handleEdit,
         handleDelete,
-        clearError,
         clearSyncResult,
     };
 };

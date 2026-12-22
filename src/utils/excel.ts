@@ -7,7 +7,7 @@ export interface ProductRow {
 }
 
 export const exportToExcel = (
-  products: { name: string; price: number; unitPrice?: number }[],
+  products: { name: string; price: number; unitPrice?: number | null }[],
 ) => {
   if (products.length === 0) {
     throw new Error("No hay productos para exportar");
@@ -25,7 +25,7 @@ export const exportToExcel = (
 };
 
 export const exportToCSV = (
-  products: { name: string; price: number; unitPrice?: number }[],
+  products: { name: string; price: number; unitPrice?: number | null }[],
 ) => {
   if (products.length === 0) {
     throw new Error("No hay productos para exportar");
@@ -55,7 +55,8 @@ export const parseImportFile = (file: File): Promise<ProductRow[]> => {
     reader.onload = (e) => {
       try {
         const data = e.target?.result;
-        const wb = XLSX.read(data, { type: "binary" });
+        const wb = XLSX.read(data, { type: "array" });   // antes: type: "binary"
+
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json<ProductRow>(ws);
 
@@ -68,6 +69,6 @@ export const parseImportFile = (file: File): Promise<ProductRow[]> => {
       }
     };
     reader.onerror = () => reject(new Error("Error al leer el archivo"));
-    reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);                  // antes: readAsBinaryString
   });
 };

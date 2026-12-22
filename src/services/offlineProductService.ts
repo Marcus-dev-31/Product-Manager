@@ -99,7 +99,11 @@ export const enqueueUpdate = async (
         payload: {
           ...pendingCreate.payload,
           price: data.price,
-          unitPrice: data.unitPrice ?? pendingCreate.payload.unitPrice,
+          // null (sacar el unitario) en un alta es simplemente no tenerlo.
+          unitPrice:
+            data.unitPrice === undefined
+              ? pendingCreate.payload.unitPrice
+              : (data.unitPrice ?? undefined),
         },
       });
     }
@@ -160,8 +164,8 @@ export const createOptimisticProduct = (
   };
 };
 
-// Aplica un cambio de precio igual que el servidor: si unitPrice viene
-// vacío, se conserva el que tenía (Prisma ignora los undefined).
+// Aplica un cambio de precio igual que el servidor: unitPrice undefined
+// conserva el que tenía, null lo saca y un número lo reemplaza.
 export const applyUpdate = (
   product: Product,
   data: UpdateProductData,
@@ -169,7 +173,7 @@ export const applyUpdate = (
 ): Product => ({
   ...product,
   price: data.price,
-  unitPrice: data.unitPrice ?? product.unitPrice,
+  unitPrice: data.unitPrice === undefined ? product.unitPrice : data.unitPrice,
   updatedAt: new Date(timestamp).toISOString(),
   historyCount:
     data.price !== product.price

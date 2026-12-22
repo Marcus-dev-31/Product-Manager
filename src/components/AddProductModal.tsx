@@ -2,22 +2,31 @@ import { useState, useRef } from "react";
 import { X } from "lucide-react";
 import { Button } from "./Button.js";
 import { ModalHandle } from "./ModalHandle.js";
+import type { ActionResult } from "../hooks/useProducts.js";
 import styles from "./AddProductModal.module.css";
 
 interface AddProductModalProps {
   onClose: () => void;
-  onAdd: (name: string, price: string, unitPrice: string) => void;
-  duplicateError: string;
+  // Devuelve si salió bien; si no, el mensaje se muestra acá.
+  onAdd: (
+    name: string,
+    price: string,
+    unitPrice: string,
+  ) => Promise<ActionResult>;
 }
 
-export const AddProductModal = ({
-  onClose,
-  onAdd,
-  duplicateError,
-}: AddProductModalProps) => {
+export const AddProductModal = ({ onClose, onAdd }: AddProductModalProps) => {
   const [productName, setProductName] = useState<string>("");
   const [price, setPrice] = useState<string>("");
   const [unitPrice, setUnitPrice] = useState<string>("");
+  const [error, setError] = useState<string>("");
+
+  const handleSubmit = async () => {
+    setError("");
+    const result = await onAdd(productName, price, unitPrice);
+    // Si salió bien, HomePage cierra el modal; acá solo falta el error.
+    if (!result.ok) setError(result.message);
+  };
 
   const priceRef = useRef<HTMLInputElement>(null);
   const unitPriceRef = useRef<HTMLInputElement>(null);
@@ -50,7 +59,6 @@ export const AddProductModal = ({
               }
             }}
           />
-          {duplicateError && <p className="error-message">{duplicateError}</p>}
         </div>
 
         <div className="form-group">
@@ -84,21 +92,20 @@ export const AddProductModal = ({
               value={unitPrice}
               onChange={(e) => setUnitPrice(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") onAdd(productName, price, unitPrice);
+                if (e.key === "Enter") handleSubmit();
               }}
             />
           </div>
         </div>
+
+        {error && <p className="error-message">{error}</p>}
       </div>
 
       <div className={styles.footer}>
         <Button variant="neutral" onClick={onClose}>
           Cerrar
         </Button>
-        <Button
-          variant="confirm"
-          onClick={() => onAdd(productName, price, unitPrice)}
-        >
+        <Button variant="confirm" onClick={handleSubmit}>
           Confirmar
         </Button>
       </div>

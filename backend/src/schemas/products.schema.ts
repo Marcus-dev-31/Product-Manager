@@ -8,7 +8,9 @@ export const createProductSchema = z.object({
 
 export const updateProductSchema = z.object({
     price: z.number().positive('El precio debe ser mayor a cero'),
-    unitPrice: z.number().positive('El precio unitario debe ser mayor a cero').optional()
+    // null = sacarle el precio unitario al producto.
+    // Sin el campo (undefined) = no tocarlo.
+    unitPrice: z.number().positive('El precio unitario debe ser mayor a cero').nullable().optional()
 })
 
 export type CreateProductInput = z.infer<typeof createProductSchema>
