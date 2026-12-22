@@ -6,13 +6,15 @@ import { formatARS } from "../utils/format.js";
 import { Button } from "./Button.js";
 import { ModalHandle } from "./ModalHandle.js";
 import { PriceHistoryChart } from "./PriceHistoryChart.js";
+import type { ActionResult } from "../hooks/useProducts.js";
 import styles from "./ProductDetailModal.module.css";
 
 interface ProductDetailModalProps {
   onClose: () => void;
   product: Product;
-  onDelete: (id: string) => void;
-  onEdit: (newPrice: string, newUnitPrice: string) => void;
+  // Las dos devuelven si salió bien; si no, el mensaje se muestra acá.
+  onDelete: (id: string) => Promise<ActionResult>;
+  onEdit: (newPrice: string, newUnitPrice: string) => Promise<ActionResult>;
   // false para el VIEWER: ve el producto y su historial, sin botones.
   canEdit: boolean;
 }
@@ -28,18 +30,39 @@ export const ProductDetailModal = ({
   const [newPrice, setNewPrice] = useState<string>("");
   const [newUnitPrice, setNewUnitPrice] = useState<string>("");
   const [isDelete, setIsDelete] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+
+  // Al entrar a editar, los campos arrancan con los valores actuales.
+  // Así se corrige el número en vez de escribirlo entero, y un precio
+  // unitario vacío significa "sacarlo" (no "no lo toqué").
+  const handleStartEdit = () => {
+    setNewPrice(String(product.price));
+    setNewUnitPrice(product.unitPrice != null ? String(product.unitPrice) : "");
+    setError("");
+    setIsEditing(true);
+  };
 
   const handleCancelEdit = () => {
     setIsEditing(false);
-    setNewPrice("");
-    setNewUnitPrice("");
+    setError("");
   };
 
-  const handleConfirmEdit = () => {
-    onEdit(newPrice, newUnitPrice);
-    setNewPrice("");
-    setNewUnitPrice("");
-    setIsEditing(false);
+  const handleConfirmEdit = async () => {
+    setError("");
+    const result = await onEdit(newPrice, newUnitPrice);
+    // Si falló, seguimos editando con lo que escribió, para corregirlo.
+    if (result.ok) setIsEditing(false);
+    else setError(result.message);
+  };
+
+  const handleConfirmDelete = async () => {
+    setError("");
+    const result = await onDelete(product.id);
+    // Si salió bien, HomePage cierra el modal.
+    if (!result.ok) {
+      setIsDelete(false);
+      setError(result.message);
+    }
   };
 
   return (
@@ -113,22 +136,22 @@ export const ProductDetailModal = ({
               </div>
             </div>
 
-            {product.unitPrice && (
-              <div className="form-group">
-                <label>Precio Unitario</label>
-                <div className="input-prefix">
-                  <span>$</span>
-                  <input
-                    type="number"
-                    value={newUnitPrice}
-                    onChange={(e) => setNewUnitPrice(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleConfirmEdit();
-                    }}
-                  />
-                </div>
+            {/* Siempre visible: se puede agregar, cambiar o dejar vacío para sacarlo */}
+            <div className="form-group">
+              <label>Precio Unitario</label>
+              <div className="input-prefix">
+                <span>$</span>
+                <input
+                  type="number"
+                  placeholder="Sin precio unitario"
+                  value={newUnitPrice}
+                  onChange={(e) => setNewUnitPrice(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleConfirmEdit();
+                  }}
+                />
               </div>
-            )}
+            </div>
           </>
         )}
       </div>
@@ -136,6 +159,8 @@ export const ProductDetailModal = ({
       {isDelete && (
         <div className={styles.deleteWarning}>¿Eliminar este producto?</div>
       )}
+
+      {error && <div className={styles.deleteWarning}>{error}</div>}
 
       {canEdit && (
         <div className={styles.footer}>
@@ -150,7 +175,7 @@ export const ProductDetailModal = ({
             </>
           ) : isDelete ? (
             <>
-              <Button variant="confirm" onClick={() => onDelete(product.id)}>
+              <Button variant="confirm" onClick={handleConfirmDelete}>
                 Sí, eliminar
               </Button>
               <Button variant="cancel" onClick={() => setIsDelete(false)}>
@@ -162,7 +187,7 @@ export const ProductDetailModal = ({
               <Button variant="cancel" onClick={() => setIsDelete(true)}>
                 <Trash2 size={15} /> Eliminar
               </Button>
-              <Button variant="confirm" onClick={() => setIsEditing(true)}>
+              <Button variant="confirm" onClick={handleStartEdit}>
                 <Pencil size={15} /> Editar precio
               </Button>
             </>

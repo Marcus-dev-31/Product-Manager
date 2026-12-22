@@ -20,7 +20,8 @@ export interface Product {
   id: string;
   name: string;
   price: number;
-  unitPrice?: number;
+  // El servidor manda null cuando el producto no tiene precio unitario.
+  unitPrice?: number | null;
   businessId: string;
   createdAt: string;
   updatedAt: string;
@@ -35,7 +36,8 @@ export interface CreateProductData {
 
 export interface UpdateProductData {
   price: number;
-  unitPrice?: number;
+  // number = nuevo precio unitario, null = sacárselo, undefined = no tocarlo.
+  unitPrice?: number | null;
 }
 
 export interface PriceHistoryEntry {
@@ -68,6 +70,12 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
+
+// Texto para mostrarle al usuario a partir de un error de este servicio.
+// HttpError trae el mensaje del backend ("El precio debe ser mayor a
+// cero", "Tu rol no tiene permiso..."); para cualquier otro, el genérico.
+export const errorMessage = (error: unknown, fallback: string): string =>
+  error instanceof HttpError ? error.message : fallback;
 
 const request = async (
   url: string,
