@@ -19,6 +19,10 @@ export const exportToExcel = (
   }));
 
   const ws = XLSX.utils.json_to_sheet(rows);
+  // Ancho de columnas: la de nombres se ajusta al más largo.
+  // Va acá y no en el CSV, porque un CSV es texto plano y no guarda anchos.
+  const nameWidth = Math.max(...rows.map((r) => r.nombre.length), 6) + 2;
+  ws["!cols"] = [{ wch: nameWidth }, { wch: 10 }, { wch: 15 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Productos");
   XLSX.writeFile(wb, "precify-productos.xlsx");
@@ -37,8 +41,6 @@ export const exportToCSV = (
   }));
 
   const ws = XLSX.utils.json_to_sheet(rows);
-  const nameWidth = Math.max(...rows.map((r) => r.nombre.length), 6) + 2;
-  ws["!cols"] = [{ wch: nameWidth }, { wch: 10 }, { wch: 15 }];
   const csv = XLSX.utils.sheet_to_csv(ws, { FS: ";" });
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -46,7 +48,9 @@ export const exportToCSV = (
   a.href = url;
   a.download = "precify-productos.csv";
   a.click();
-  URL.revokeObjectURL(url);
+  // Se libera un rato después: si se borra en el mismo instante del click,
+  // algunos navegadores (Safari en iPhone) cortan la descarga.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 export const parseImportFile = (file: File): Promise<ProductRow[]> => {

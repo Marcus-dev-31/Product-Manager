@@ -8,7 +8,15 @@ export const passwordSchema = z
     .regex(/[A-Z]/, 'La contraseña debe tener al menos una mayúscula')
     .regex(/[0-9]/, 'La contraseña debe tener al menos un número')
 
-export const emailSchema = z.email('Ingresá un email válido')
+// Se guarda y se busca siempre en minúsculas y sin espacios:
+// "Juan@Gmail.com " y "juan@gmail.com" son la misma cuenta.
+// El orden importa: primero se limpia y DESPUÉS se valida el formato.
+// Con z.email().trim(), un espacio al copiar y pegar daría "email inválido".
+export const emailSchema = z
+    .string('Ingresá un email válido')
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Ingresá un email válido'))
 
 export const registerSchema = z.object({
     businessName: z.string().min(2, 'El nombre del negocio debe tener al menos 2 caracteres').optional(),
