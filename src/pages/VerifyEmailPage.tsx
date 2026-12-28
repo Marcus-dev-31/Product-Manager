@@ -7,17 +7,15 @@ import styles from "./AuthPage.module.css";
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
+  // Sin token en la URL ya se sabe que es un error: se arranca así
+  // directamente, en vez de corregir el estado dentro del efecto.
   const [status, setStatus] = useState<"loading" | "success" | "error">(
-    "loading",
+    token ? "loading" : "error",
   );
-  const [error, setError] = useState("");
+  const [error, setError] = useState(token ? "" : "Token inválido");
 
   useEffect(() => {
-    if (!token) {
-      setStatus("error");
-      setError("Token inválido");
-      return;
-    }
+    if (!token) return;
 
     const verify = async () => {
       try {
