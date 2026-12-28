@@ -63,6 +63,12 @@
     font-weight: 600;
 }
 
+.resultSkipped {
+    font-size: 13px;
+    color: var(--color-text-light);
+    font-weight: 600;
+}
+
 .resultError {
     font-size: 13px;
     color: #e53e3e;

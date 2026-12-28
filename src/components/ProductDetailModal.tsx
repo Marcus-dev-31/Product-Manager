@@ -31,6 +31,8 @@ export const ProductDetailModal = ({
   const [newUnitPrice, setNewUnitPrice] = useState<string>("");
   const [isDelete, setIsDelete] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  // true mientras se espera al servidor (guardar o eliminar).
+  const [saving, setSaving] = useState<boolean>(false);
 
   // Al entrar a editar, los campos arrancan con los valores actuales.
   // Así se corrige el número en vez de escribirlo entero, y un precio
@@ -48,14 +50,20 @@ export const ProductDetailModal = ({
   };
 
   const handleConfirmEdit = async () => {
+    // Enter también llama acá: este return frena el segundo intento.
+    if (saving) return;
+    setSaving(true);
     setError("");
     const result = await onEdit(newPrice, newUnitPrice);
     // Si falló, seguimos editando con lo que escribió, para corregirlo.
     if (result.ok) setIsEditing(false);
     else setError(result.message);
+    setSaving(false);
   };
 
   const handleConfirmDelete = async () => {
+    if (saving) return;
+    setSaving(true);
     setError("");
     const result = await onDelete(product.id);
     // Si salió bien, HomePage cierra el modal.
@@ -63,6 +71,7 @@ export const ProductDetailModal = ({
       setIsDelete(false);
       setError(result.message);
     }
+    setSaving(false);
   };
 
   return (
@@ -166,19 +175,35 @@ export const ProductDetailModal = ({
         <div className={styles.footer}>
           {isEditing ? (
             <>
-              <Button variant="confirm" onClick={handleConfirmEdit}>
-                <Pencil size={15} /> Guardar
+              <Button
+                variant="confirm"
+                onClick={handleConfirmEdit}
+                disabled={saving}
+              >
+                <Pencil size={15} /> {saving ? "Guardando..." : "Guardar"}
               </Button>
-              <Button variant="cancel" onClick={handleCancelEdit}>
+              <Button
+                variant="cancel"
+                onClick={handleCancelEdit}
+                disabled={saving}
+              >
                 Cancelar
               </Button>
             </>
           ) : isDelete ? (
             <>
-              <Button variant="confirm" onClick={handleConfirmDelete}>
-                Sí, eliminar
+              <Button
+                variant="confirm"
+                onClick={handleConfirmDelete}
+                disabled={saving}
+              >
+                {saving ? "Eliminando..." : "Sí, eliminar"}
               </Button>
-              <Button variant="cancel" onClick={() => setIsDelete(false)}>
+              <Button
+                variant="cancel"
+                onClick={() => setIsDelete(false)}
+                disabled={saving}
+              >
                 No
               </Button>
             </>

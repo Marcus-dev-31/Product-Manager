@@ -39,6 +39,20 @@ export async function createProduct(
   try {
     const data: CreateProductInput = createProductSchema.parse(req.body);
 
+    const existing = await prisma.product.findFirst({
+      where: {
+        businessId: req.user!.businessId,
+        name: { equals: data.name, mode: "insensitive" },
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      // 409 Conflict: el pedido es válido, pero choca con algo que ya existe.
+      res.status(409).json({ error: "Este producto ya existe" });
+      return;
+    }
+
     const product = await prisma.product.create({
       data: {
         ...data,
