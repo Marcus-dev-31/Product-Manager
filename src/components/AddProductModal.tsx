@@ -20,12 +20,19 @@ export const AddProductModal = ({ onClose, onAdd }: AddProductModalProps) => {
   const [price, setPrice] = useState<string>("");
   const [unitPrice, setUnitPrice] = useState<string>("");
   const [error, setError] = useState<string>("");
+  // true mientras se espera al servidor.
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   const handleSubmit = async () => {
+    // El botón se deshabilita, pero Enter también llama acá: este return
+    // es lo que frena el segundo toque de verdad.
+    if (submitting) return;
+    setSubmitting(true);
     setError("");
     const result = await onAdd(productName, price, unitPrice);
     // Si salió bien, HomePage cierra el modal; acá solo falta el error.
     if (!result.ok) setError(result.message);
+    setSubmitting(false);
   };
 
   const priceRef = useRef<HTMLInputElement>(null);
@@ -105,8 +112,8 @@ export const AddProductModal = ({ onClose, onAdd }: AddProductModalProps) => {
         <Button variant="neutral" onClick={onClose}>
           Cerrar
         </Button>
-        <Button variant="confirm" onClick={handleSubmit}>
-          Confirmar
+        <Button variant="confirm" onClick={handleSubmit} disabled={submitting}>
+          {submitting ? "Agregando..." : "Confirmar"}
         </Button>
       </div>
     </>

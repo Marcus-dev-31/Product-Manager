@@ -7,7 +7,11 @@ import {
   parseImportFile,
   ProductRow,
 } from "../utils/excel.js";
-import { createProduct, getProducts } from "../services/productService.js";
+import {
+  createProduct,
+  getProducts,
+  HttpError,
+} from "../services/productService.js";
 import { useAuth } from "../context/AuthContext.js";
 import layout from "./SubPage.module.css";
 import styles from "./ImportExportPage.module.css";
@@ -19,6 +23,7 @@ export function ImportExportPage() {
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{
     success: number;
+    skipped: number; // ya existían (en la lista o más arriba en el archivo)
     errors: number;
   } | null>(null);
   const [error, setError] = useState("");
@@ -57,25 +62,44 @@ export function ImportExportPage() {
         return;
       }
 
+      // Nombres que ya existen, en minúsculas para comparar sin importar
+      // mayúsculas. Se va completando con lo que se importa, así una fila
+      // repetida dentro del mismo archivo también se saltea.
+      const existing = await getProducts();
+      const names = new Set(existing.map((p) => p.name.trim().toLowerCase()));
+
       let success = 0;
+      let skipped = 0;
       let errors = 0;
 
       for (const row of rows) {
+        const name = String(row.nombre).trim();
+        const key = name.toLowerCase();
+
+        if (names.has(key)) {
+          skipped++;
+          continue;
+        }
+
         try {
           await createProduct({
-            name: String(row.nombre),
+            name,
             price: Number(row.precio),
             unitPrice: row.precioUnitario
               ? Number(row.precioUnitario)
               : undefined,
           });
+          names.add(key);
           success++;
-        } catch {
-          errors++;
+        } catch (err) {
+          // 409: el servidor dice que ya existe (lo cargó otro usuario
+          // mientras tanto). No es un error de la fila: se saltea.
+          if (err instanceof HttpError && err.status === 409) skipped++;
+          else errors++;
         }
       }
 
-      setImportResult({ success, errors });
+      setImportResult({ success, skipped, errors });
     } catch (e) {
       if (e instanceof Error) {
         setError(e.message);
@@ -148,6 +172,11 @@ export function ImportExportPage() {
               <p className={styles.resultSuccess}>
                 ✓ {importResult.success} productos importados
               </p>
+              {importResult.skipped > 0 && (
+                <p className={styles.resultSkipped}>
+                  – {importResult.skipped} ya existían
+                </p>
+              )}
               {importResult.errors > 0 && (
                 <p className={styles.resultError}>
                   ✗ {importResult.errors} filas con error
