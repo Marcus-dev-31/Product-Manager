@@ -107,7 +107,7 @@ export function ResetPasswordPage() {
               <input
                 className="input-field"
                 type={showPassword ? "text" : "password"}
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8, con una mayúscula y un número"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => {
