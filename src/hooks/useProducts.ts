@@ -1,11 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import * as productService from "../services/productService.js";
 import type { Product } from "../services/productService.js";
-import {
-    syncWithServer,
-    onSyncComplete,
-    type SyncResult,
-} from "../services/syncService.js";
+import { syncWithServer, onSyncComplete } from "../services/syncService.js";
 
 // Resultado de agregar, editar o eliminar. La pantalla lo usa para
 // decidir si muestra el toast de éxito o el mensaje de error.
@@ -32,7 +28,6 @@ export const useProducts = () => {
     // Solo para el error al CARGAR la lista. Los errores de agregar,
     // editar o eliminar vuelven como ActionResult y se muestran en el modal.
     const [error, setError] = useState<string | null>(null);
-    const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
 
     const loadProducts = useCallback(async () => {
         try {
@@ -55,10 +50,10 @@ export const useProducts = () => {
     }, [loadProducts]);
 
     // Cada vez que termina una sync (al abrir o al volver la conexión),
-    // se recarga la lista y se guarda el resultado para el toast.
+    // se recarga la lista. El toast lo muestra HomePage, que se suscribe
+    // por su cuenta.
     useEffect(() => {
-        return onSyncComplete((result) => {
-            setSyncResult(result);
+        return onSyncComplete(() => {
             loadProducts();
         });
     }, [loadProducts]);
@@ -145,17 +140,12 @@ export const useProducts = () => {
         }
     };
 
-    // useCallback: HomePage lo usa como dependencia de un useEffect.
-    const clearSyncResult = useCallback(() => setSyncResult(null), []);
-
     return {
         products,
         loading,
         error,
-        syncResult,
         addProduct,
         handleEdit,
         handleDelete,
-        clearSyncResult,
     };
 };

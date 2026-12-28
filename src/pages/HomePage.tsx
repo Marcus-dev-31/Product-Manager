@@ -13,7 +13,25 @@ import { Toast } from "../components/Toast.js";
 import { BottomBar } from "../components/BottomBar.js";
 import { HamburgerMenu } from "../components/HamburgerMenu.js";
 import { useAuth } from "../context/AuthContext.js";
+import { onSyncComplete, type SyncResult } from "../services/syncService.js";
 import styles from "./HomePage.module.css";
+
+// Texto del toast con el resultado de una sincronización offline.
+const syncMessage = (result: SyncResult): string => {
+    const parts: string[] = [];
+    if (result.synced > 0) {
+        parts.push(
+            result.synced === 1
+                ? "Se sincronizó 1 cambio"
+                : `Se sincronizaron ${result.synced} cambios`,
+        );
+    }
+    if (result.failed.length > 0) {
+        const names = result.failed.map((n) => `«${n}»`).join(", ");
+        parts.push(`No se pudo guardar el cambio de ${names}`);
+    }
+    return parts.join(". ");
+};
 
 export function HomePage() {
     const {
@@ -23,8 +41,6 @@ export function HomePage() {
         addProduct,
         handleEdit,
         handleDelete,
-        syncResult,
-        clearSyncResult,
     } = useProducts();
     const { canEdit } = useAuth();
 
@@ -86,24 +102,12 @@ export function HomePage() {
     const closeDetailModal = () => setSelectedId(null);
     const showToast = (message: string) => setToast(message);
 
-    // Resultado de la sincronización offline → toast.
+    // Cuando termina una sincronización offline, se muestra el toast.
+    // El setToast va adentro del callback de la suscripción, no en el
+    // cuerpo del efecto: así React no hace un render de más.
     useEffect(() => {
-        if (!syncResult) return;
-        const parts: string[] = [];
-        if (syncResult.synced > 0) {
-            parts.push(
-                syncResult.synced === 1
-                    ? "Se sincronizó 1 cambio"
-                    : `Se sincronizaron ${syncResult.synced} cambios`,
-            );
-        }
-        if (syncResult.failed.length > 0) {
-            const names = syncResult.failed.map((n) => `«${n}»`).join(", ");
-            parts.push(`No se pudo guardar el cambio de ${names}`);
-        }
-        setToast(parts.join(". "));
-        clearSyncResult();
-    }, [syncResult, clearSyncResult]);
+        return onSyncComplete((result) => setToast(syncMessage(result)));
+    }, []);
 
     useEffect(() => {
         if (!toast) return;
