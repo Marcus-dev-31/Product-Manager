@@ -16,6 +16,7 @@ import { VerifyEmailPage } from "./pages/VerifyEmailPage.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
 import { LoadingScreen } from "./components/LoadingScreen.js";
 import { UpdateBanner } from "./components/UpdateBanner.js";
+import { OfflineBanner } from "./components/OfflineBanner.js";
 
 // Pantallas secundarias (se entra desde el menú): se descargan recién
 // cuando el usuario las abre, en vez de venir en el JavaScript inicial.
@@ -70,6 +71,7 @@ createRoot(document.getElementById("root")!).render(
     <UpdateBanner />
     <BrowserRouter>
       <AuthProvider>
+        <OfflineBanner />
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
             <Route
