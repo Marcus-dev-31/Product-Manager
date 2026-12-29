@@ -1,0 +1,25 @@
+/* Franja arriba de todo, dentro del flujo: empuja la pantalla hacia abajo
+   en vez de taparla. sticky la mantiene visible al hacer scroll, y queda
+   por debajo de los modales (z-index 200). */
+.banner {
+    position: sticky;
+    top: 0;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--color-text);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    animation: global(fadeIn) var(--duration-normal) var(--ease-out);
+}
+
+.icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+}
